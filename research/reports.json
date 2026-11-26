@@ -168,7 +168,9 @@
       "theme": "AI security, governance, and policy",
       "summary": "A framework for authorizing agent actions on behalf of several people, combining relationship-based trust, identity confidence, attenuated delegation, time-bounded scopes, meta-permissions, and bounded intelligence units.",
       "generated": "2026-01-17",
-      "published": "2026-11-09"
+      "published": "2026-11-09",
+      "updated": "2026-11-26",
+      "open": true
     },
     {
       "slug": "2026-01-27-atomic-memory",
@@ -265,6 +267,14 @@
       "summary": "A technical and enterprise-readiness assessment of an open-source control plane for model serving and GPU provisioning: architecture, platform compatibility, security record, support model, and market alternatives.",
       "generated": "2026-11-16",
       "published": "2026-11-16"
+    },
+    {
+      "slug": "2026-11-21-brief",
+      "title": "Big Bets for AI Infrastructure",
+      "theme": "Inference and GPU infrastructure",
+      "summary": "Ideas for making AI infrastructure more resilient, widening access to inference, and simplifying cluster repair.",
+      "generated": "2026-11-21",
+      "published": "2026-11-21"
     }
   ]
 }
