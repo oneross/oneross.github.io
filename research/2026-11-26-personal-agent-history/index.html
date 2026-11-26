@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="author" content="Michael Ross">
+<title>Fifteen Years of Talking to My Notes</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f8fa; --card:#fff; --fg:#1f2328; --muted:#59636e; --border:#d1d9e0; --accent:#0969da; --code:#eff1f3; --mark:#fff8c5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --card:#151b23; --fg:#e6edf3; --muted:#9198a1; --border:#3d444d; --accent:#4493f8; --code:#1c2128; --mark:#3a2f00; } }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.7 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 96px; }
+  header p.kicker { font: 600 13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
+  .dek { font-size: 21px; line-height: 1.5; color: var(--muted); margin: 0 0 18px; font-style: italic; }
+  .byline { font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; color: var(--muted); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px 0; margin: 0 0 36px; }
+  h2 { font-size: 26px; line-height: 1.25; margin: 56px 0 6px; }
+  h2 + .when { font: 600 13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color: var(--accent); margin: 0 0 18px; }
+  p { margin: 0 0 20px; }
+  a { color: var(--accent); }
+  code { font: 14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background: var(--code); padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  blockquote { margin: 0 0 20px; padding: 2px 0 2px 18px; border-left: 3px solid var(--accent); color: var(--muted); }
+  blockquote p { margin: 0 0 8px; }
+  .receipt { font: 14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; background: var(--card); border: 1px dashed var(--border); border-radius: 6px; padding: 12px 14px; margin: 0 0 24px; }
+  .receipt b { font: 700 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display:block; margin-bottom: 6px; }
+  .receipt.soft { border-style: dotted; }
+  .scroll { overflow-x: auto; margin: 0 -20px 24px; padding: 0 20px; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; background: var(--card); }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border: 1px solid var(--border); }
+  th { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  td:first-child { white-space: nowrap; font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size: 13px; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0; }
+  footer { font: 14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; color: var(--muted); }
+  @media (max-width: 520px) { body { font-size: 17px; } h1 { font-size: 31px; } h2 { font-size: 23px; } .dek { font-size: 19px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">A personal history, with receipts</p>
+  <h1>Fifteen Years of Talking to My Notes</h1>
+  <p class="dek">How a plain-text habit from 2011 turned into an agent with a memory, a permission model, and opinions.  And how often the industry showed up a few weeks later with a better logo.</p>
+  <p class="byline">Michael Ross &middot; November 26, 2026 &middot; <a href="../">Research directory</a></p>
+</header>
+
+<p>I should start with a confession.  I did not set out to predict anything.  I set out to stop losing my own thoughts, which is a much less glamorous project and a much longer one.</p>
+
+<p>But I keep having the same experience.  I build something odd at the kitchen table because I need it.  Then, somewhere between three weeks and five months later, the timeline fills up with people announcing the category.  This has now happened often enough that I went back through my own logs to check whether I was flattering myself.</p>
+
+<p>Mostly, I wasn't.  Partly, I was.  Both halves are below, with dates.</p>
+
+<div class="receipt"><b>How to read the receipts</b>
+A solid box is a dated artifact: a file in my notes vault, a log line, a published paper.  A dotted box is recollection, and I say so.  The vault is private, so for most of these you are taking my word that the file exists.  Where a paper is published in the <a href="../">research directory</a>, I link it.  Industry dates are public and you should check them.</div>
+
+<h2>1. The plain-text years</h2>
+<p class="when">2011 to 2022</p>
+
+<p>In 2011 I started keeping a second brain in nvALT, synced through Simplenote.  One folder.  Text files.  Search as you type.  No structure to speak of, because structure is what you add after the pain shows up.</p>
+
+<p>Around 2014 I switched to Markdown, and that turned out to be the most important technical decision in this whole story.  I can't claim foresight.  Language models at the time could barely finish a sentence.  Plain files simply outlive apps, and that was enough.</p>
+
+<p>The habit stuck.  Folders grew into PARA, notes grew links, and the pile is now a vault of roughly 8,700 Markdown files, with journal entries dated back to March 5, 2005.  Every app I used in between is a migration story.  The text survived all of them.</p>
+
+<div class="receipt soft"><b>Receipt: recollection</b>
+The 2011 and 2014 dates are from memory.  I don't have a commit to point at, because in 2011 the version control was "Simplenote probably has it."  The vault's contents and its 2005 journal files are real and countable.</div>
+
+<p>Here's the part I only understood later.  A decade of plain, linked, dated text is exactly what a language model wants to read.  I had spent eleven years building a context window by hand and didn't know it.</p>
+
+<h2>2. Samwise, then Zoe</h2>
+<p class="when">2023 to July 2024</p>
+
+<p>I've been trying to build myself an AI assistant since 2023.  The earliest attempts left no receipts I can point to here, so they get one sentence, and that was it.</p>
+
+<p>The first one that did get a name was Samwise, a Discord bot with a hobbit's manners, in May 2024.  Samwise was humble, helpful, and could not write more than a few paragraphs.  ("Oh, I'm just a hobbit with limited words and shorter tales to share.")  Fair enough, Sam.</p>
+
+<p>On May 26, 2024, I stood up a second bot next to him and made the two of them tell each other knock-knock jokes, debate books, and co-write a story about a chemist and a parrot.  I called it testing.  It was multi-agent coordination, in the sense that a kazoo is a wind instrument.</p>
+
+<p>The second bot was Zoe.  GPT-4 behind Node-RED flows, living in Discord, with a dry sense of humor and instructions to talk like a Belter from <em>The Expanse</em> about one time in ten.  On May 28, 2024, I wrote her Prime Directives, and the interesting line in there isn't about personality.  It's this:</p>
+
+<blockquote><p>The hierarchy is zoe-alpha-memory &gt; current user instructions &gt; zoe-memory &gt; zoe-observations.</p></blockquote>
+
+<p>That is a memory precedence order.  Discord channels were the storage tiers: one for directives, one for episodic and propositional memory, one for observations in the style of the Voyager paper, a 2,000-character scratchpad for working memory, and a channel called <code>#zoe-swarm</code> for agents to talk to each other.  Emoji reactions were the training signal.  A plus sign meant do more of this.  A no-entry sign meant forget this message when you build context.  I designed overnight "observation runs" to digest the day while I slept, and a morning briefing to greet me with the result.</p>
+
+<p>On June 1, 2024, I told her my son's favorite color and then asked for it back three different ways.  It's a small test.  It is also the whole problem.</p>
+
+<div class="receipt"><b>Receipts</b>
+<code>zoe/history/zoe-prime-directives-2024-05-28.md</code>, <code>early-architecture-2024-q2.md</code> (design notes, May 22 to 31, 2024), <code>pre-zoe-samwise.md</code>, and the <code>#zoe-log</code> activity log, which timestamps the color test at 10:44 on June 1, 2024.  All recovered from the Discord server in January 2026.</div>
+
+<p>The ideas weren't all mine.  The Voyager paper gave me observations and procedural memory, and researchers had memory tiers working in 2023.  The big assistants were starting to ship memory that same spring.  What I can claim is narrower: in May 2024 I had my own working agent with tiered memory, a precedence rule, and feedback signals, held together with Discord and stubbornness, and I could change any of it by editing a channel.</p>
+
+<h2>3. "Are you awake?"</h2>
+<p class="when">August 2024 to October 2025</p>
+
+<p>Then I stopped.  I'm not going to dress it up.  The activity log for this stretch is short and a little sad:</p>
+
+<blockquote><p>September 22, 2024: "Are you listening?"<br>October 24, 2024: "Are you awake?"</p></blockquote>
+
+<p>I include this because a history with no dormant period is a press release.  For more than a year the only thing that kept compounding was the notes.</p>
+
+<h2>4. The vault learns to read itself</h2>
+<p class="when">November 2025</p>
+
+<p>In November 2025 I came back at it from the other side.  Forget the bot for a minute.  What if the notes were the system?</p>
+
+<p>In early November 2025, I set the vault up with its own instructions for AI assistants, so any coding agent dropped into the repository would know where things go and how to link them.  That same month I started a project to turn that into a public bootstrap, including support for whichever instructions file your agent prefers (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, and friends).</p>
+
+<p>On November 22, 2025, I worked out a design with Claude for a memory system that used nothing but a private Git repository and a model: atomic facts in Markdown, each with a confidence and a first-seen date, Git history as the temporal layer, and a "surprise" filter so the thing would only write down what it didn't already know.  No vector database.  No service to run.  The commit log <em>is</em> the memory's memory.</p>
+
+<div class="receipt"><b>Receipts</b>
+Conversation titled "Git-based memory system for markdown knowledge," November 22, 2025.  Project folder <code>01-projects/2025-11-memex-bootstrap/</code>.  Industry marker: Andrej Karpathy's "LLM Wiki" gist, which made Markdown-wiki-maintained-by-an-agent a movement, is dated April 4, 2026.  That's about four and a half months later.</div>
+
+<p>To be fair to Karpathy, his version is cleaner than mine and he explained it better.  Six days after his gist, on April 10, 2026, I started an LLM-wiki pilot in one corner of my own vault.  I'm not too proud to take notes from the person who showed up after me.</p>
+
+<h2>5. Seven days from "Hello, World"</h2>
+<p class="when">December 31, 2025 to January 7, 2026</p>
+
+<p>On New Year's Eve I provisioned a $24-a-month server and got a container to say "Hello, World."  Most people have better plans for December 31.</p>
+
+<p>A week later there were ten containers and Zoe was back, rebuilt from empty directories:</p>
+
+<ul>
+  <li><strong>Two minds.</strong>  A fast voice model that answers in under half a second, and a slow one (a coding agent in a persistent terminal session) that works for minutes or hours.  Kahneman's System 1 and System 2, wired together.</li>
+  <li><strong>Two tool servers over MCP.</strong>  One for perception (memory, tasks, calendar, voice notes) and one for action.  Senses and hands, kept apart on purpose.</li>
+  <li><strong>Two tiers of memory.</strong>  A small rolling short-term store and a semantic long-term store, with consolidation meant to run while I sleep.  The same idea as 2024's overnight observation runs, with better plumbing.</li>
+  <li><strong>A heartbeat</strong>, a watcher to notice when she got stuck, and identity kept as version-controlled files.</li>
+</ul>
+
+<div class="receipt"><b>Receipts</b>
+<code>zoe/archive/2026-01-08-ZOE-CORE-CONTEXT-FOR-MEMEX.md</code>, written January 8, 2026, with the day-by-day log starting "Dec 31: Droplet provisioned."  The dual-process design is published as <a href="../2026-01-23-fast-and-slow/">Fast and Slow</a> (January 23, 2026, gated).</div>
+
+<p>Now the humble part.  A self-hosted personal agent that lives in your chat apps, runs on a heartbeat, and remembers you: that is a description of OpenClaw.  And OpenClaw, under its first name, had been public since November 2025.  So I did not beat it.  I built an analog in parallel, from scratch, in a week.</p>
+
+<p>Then on January 24, 2026, I did the sensible thing and migrated Zoe onto it, back when it was still called Clawdbot.  Three days later it was renamed Moltbot.  Three days after that, OpenClaw, and soon it was reportedly moving Mac minis.  Mine is named soma.</p>
+
+<h2>6. Who is allowed to ask?</h2>
+<p class="when">January 17, 2026</p>
+
+<p>The moment an agent can read your mail and text your family, the interesting question stops being "what can it do?" and becomes "on whose say-so?"  My wife should be able to ask Zoe about my schedule.  A friend should be able to ask for a restaurant.  Neither should be able to move money.  And a research sub-agent acting for me should get less authority than I have, never more.</p>
+
+<p>Nothing off the shelf handled that, so on January 17, 2026, I wrote it down as Delegated Compositional Authority: relationship-based trust, a continuous confidence score for identity instead of a yes or no, permissions that can only shrink as they pass down a chain of agents, time-boxed grants, and a hard cap so that no amount of "it really sounds like him" can substitute for a cryptographic key.  Then I started building the gate in Go, with one rule I'm still fond of: the account that runs the services has no authority at all.  Running the reactor does not make you the captain.</p>
+
+<div class="receipt"><b>Receipts</b>
+<a href="../2026-01-17-delegated-authority/">Delegated Compositional Authority</a>, version 2.0 dated January 17, 2026, published here in the open.  Industry marker: Google DeepMind's "Intelligent AI Delegation" (arXiv 2602.11865) was submitted February 12, 2026.  That's 26 days later.</div>
+
+<p>Their paper is broader and more rigorous than mine, and attenuated capabilities are decades older than both of us.  But the specific shape, authority that flows from people through agents and gets weaker at every hop, was on my disk first.  I'll take it.</p>
+
+<h2>7. Gateways, and keeping the keys away from the clever one</h2>
+<p class="when">January to August 2026</p>
+
+<p>By January 25, 2026, Zoe reached the outside world through one "tools gateway" fronting twelve services.  The reason was boring.  I didn't want an eager language model holding my credentials.  The gateway holds the tokens.  The agent holds a request.</p>
+
+<p>On February 16, 2026, I wrote up the grown-up version: a registry so you know which tool servers exist, plus a policy engine so "can read expenses" and "can approve expenses" are different sentences.  By August 2026 the home design had two gateways, one for models and one for tools, both built so the agent can use a key without ever seeing it.</p>
+
+<p>I was not first here, and nobody who says "first" about a gateway is telling the truth.  MCP gateways were shipping in 2025.  What I'll claim is that I got to the right reason early: the gateway isn't there for convenience.  It's the place where authority gets checked, which is why chapter 6 and chapter 7 are really one chapter.</p>
+
+<div class="receipt"><b>Receipts</b>
+<code>2026-02-16 - Cerbos MCP.md</code>.  Zoe status page dated January 31, 2026, listing the gateway.  Memory design from the same weeks is published as <a href="../2026-01-27-atomic-memory/">Atomic Claims and Tiered Retrieval</a> and <a href="../2026-01-27-interoception/">Interoception</a> (both January 27, 2026, gated).</div>
+
+<h2>8. The repo is the truth</h2>
+<p class="when">April to November 2026</p>
+
+<p>The rest of the year has been the two threads, notes and agents, finally braiding together.</p>
+
+<p>On April 10, 2026, I wrote the notes that became <a href="../2026-04-10-agent-runtime/">The Agent Is the New Runtime</a>: we used to write code that calls intelligence, and now intelligence calls code.  On August 1, 2026, I drafted <a href="../2026-08-01-portable-memory/">Digital Double</a>, a proposed open standard for personal memory, built on one sentence: <strong>the repo is the truth, and every assistant is a cache.</strong>  Your memory should be files you own.  Any assistant may read them, under grants.  None of them gets to be the only copy.</p>
+
+<p>On October 4, 2026, I split the vault in two, knowledge in one repository and operations in another, because agents that file things need to know the difference between a fact and a chore.  On the work side, where installing software takes a season, I've been designing the same pattern out of tools that are already approved: named "context repos" and a single attention board.  I call it CONN, because I was a Navy nuclear officer and old habits surface.</p>
+
+<p>And this month I've been sketching how agents hand work to each other, as a baton: who has it, what are they waiting on, what can happen next.  If that turns into an industry term by spring, you'll know where to find the dotted box.</p>
+
+<hr>
+
+<h2>The scoreboard, honestly kept</h2>
+
+<div class="scroll">
+<table>
+<thead><tr><th>My date</th><th>What I had</th><th>When the wider conversation arrived</th><th>Gap</th></tr></thead>
+<tbody>
+<tr><td>2011, 2014</td><td>Plain-text second brain; then Markdown</td><td>Markdown as the default memory format for agents, 2025 to 2026</td><td>A decade, by accident</td></tr>
+<tr><td>May 28, 2024</td><td>Tiered agent memory with a precedence rule, reaction feedback, a swarm channel</td><td>Assistants began shipping memory that same spring.  The papers I borrowed from, 2023.</td><td>A tie, behind the papers</td></tr>
+<tr><td>Nov 22, 2025</td><td>Git repository as agent memory and knowledge base</td><td>"LLM Wiki" gist, April 4, 2026</td><td>About 4.5 months</td></tr>
+<tr><td>Dec 31, 2025</td><td>Self-hosted personal agent, built in seven days</td><td>OpenClaw public November 2025; famous late January 2026</td><td>I lost this one.  Then I adopted it.</td></tr>
+<tr><td>Jan 17, 2026</td><td>Delegated, attenuating authority for agent chains</td><td>"Intelligent AI Delegation," February 12, 2026</td><td>26 days</td></tr>
+<tr><td>Jan 25, 2026</td><td>Tool gateway that keeps credentials away from the agent</td><td>MCP gateways already shipping in 2025</td><td>Not first.  Right reason.</td></tr>
+<tr><td>Aug 1, 2026</td><td>Open standard for portable, file-based personal memory</td><td>Still waiting</td><td>Ask me in a year</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Add it up and I'm two clear wins, one clear loss, a tie, and a handful of "early, on borrowed ideas."  That is not a prophet's record.  It's a tinkerer's.</p>
+
+<p>So why does it keep happening?  Among the contributing factors: I've had the raw material since 2011, so I hit each wall a little sooner than people starting fresh.  I work on enterprise AI platforms and governance by day, so I get nervous about permissions before I get excited about features.  And I build for exactly one demanding, forgetful user, which is a fast feedback loop.</p>
+
+<p>There's no secret in any of it.  Keep your notes in plain text.  Date everything.  Write the idea down the week you have it, even if it's half-baked, even if the only reader is a bot that talks like a Belter.  The future shows up on its own schedule.  It's just nice to be able to show it the timestamp.</p>
+
+<p>And the next time I type "Are you awake?", I'd like the answer to come with one.</p>
+
+<hr>
+<footer>
+<p>Drafted with Claude from my own notes, logs, and published papers, then edited in my voice.  Family names, employer details, and anything else that isn't mine to publish have been left out.  Dates for public events (the OpenClaw naming history, the LLM Wiki gist, the DeepMind paper) are from public sources as of November 26, 2026; corrections welcome.</p>
+</footer>
+</main>
+</body>
+</html>
