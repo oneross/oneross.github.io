@@ -29,10 +29,11 @@
   .receipt b { font: 700 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display:block; margin-bottom: 6px; }
   .receipt.soft { border-style: dotted; }
   .scroll { overflow-x: auto; margin: 0 -20px 24px; padding: 0 20px; }
-  table { border-collapse: collapse; width: 100%; min-width: 640px; font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; min-width: 780px; font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; background: var(--card); }
   th, td { text-align: left; vertical-align: top; padding: 9px 10px; border: 1px solid var(--border); }
   th { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-  td:first-child { white-space: nowrap; font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size: 13px; }
+  td:first-child { font-weight: 600; }
+  td:nth-child(3) { white-space: nowrap; font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size: 13px; }
   hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0; }
   footer { font: 14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; color: var(--muted); }
   @media (max-width: 520px) { body { font-size: 17px; } h1 { font-size: 31px; } h2 { font-size: 23px; } .dek { font-size: 19px; } }
@@ -190,28 +191,29 @@ The February workshop is from memory.  The April paper is dated and published (g
 
 <hr>
 
-<h2>The scoreboard</h2>
+<h2>Side by side</h2>
 
 <div class="scroll">
 <table>
-<thead><tr><th>My date</th><th>What I had</th><th>When the wider conversation arrived</th><th>Gap</th></tr></thead>
+<thead><tr><th>Technique</th><th>What I had</th><th>My date</th><th>When the wider conversation arrived</th><th>Gap</th></tr></thead>
 <tbody>
-<tr><td>2011, 2014</td><td>Plain-text second brain; then Markdown</td><td>Markdown as the default memory format for agents, 2025 to 2026</td><td>A decade</td></tr>
-<tr><td>June 2023</td><td>Personal agent living in a chat app, on home automation flows</td><td>OpenClaw (as Clawdbot), November 2025</td><td>About 2.5 years</td></tr>
-<tr><td>May 28, 2024</td><td>Tiered agent memory with a precedence rule, reaction feedback, a swarm channel</td><td>Mainstream assistants began shipping memory that same spring; agent memory frameworks, 2025</td><td>In step, then ahead</td></tr>
-<tr><td>Nov 13, 2025</td><td>Git repository of Markdown as an agent's knowledge base, then as its memory (Nov 22)</td><td>"LLM Wiki" gist, April 4, 2026</td><td>Nearly 5 months</td></tr>
-<tr><td>Dec 31, 2025</td><td>Dual-process, self-hosted rebuild in seven days</td><td>OpenClaw public November 2025; mainstream late January 2026</td><td>Parallel.  Migrated January 24.</td></tr>
-<tr><td>Jan 17, 2026</td><td>Delegated, attenuating authority for agent chains</td><td>"Intelligent AI Delegation," February 12, 2026</td><td>26 days</td></tr>
-<tr><td>Feb 2026</td><td>Workshop: an agent, bash, and a file system</td><td>Still spreading</td><td>Ongoing</td></tr>
-<tr><td>Jan 25, 2026</td><td>Tool gateway that keeps credentials away from the agent</td><td>MCP gateways shipping in 2025</td><td>Contemporary, for a different reason</td></tr>
-<tr><td>Aug 1, 2026</td><td>Open standard for portable, file-based personal memory</td><td>Still waiting</td><td>Ask me in a year</td></tr>
+<tr><td>Plain-text notes</td><td>Second brain in text files; then Markdown</td><td>2011, 2014</td><td>Markdown as the default memory format for agents, 2025 to 2026</td><td>A decade</td></tr>
+<tr><td>Chat-native personal agent</td><td>Agent living in a chat app, on home automation flows</td><td>June 2023</td><td>OpenClaw (as Clawdbot), November 2025</td><td>About 2.5 years</td></tr>
+<tr><td>Tiered agent memory</td><td>Memory tiers with a precedence rule, reaction feedback, a swarm channel</td><td>May 28, 2024</td><td>Mainstream assistants began shipping memory that same spring; agent memory frameworks, 2025</td><td>In step, then ahead</td></tr>
+<tr><td>Git as context</td><td>Git repository of Markdown as an agent's knowledge base, then as its memory (Nov 22)</td><td>Nov 13, 2025</td><td>"LLM Wiki" gist, April 4, 2026</td><td>Nearly 5 months</td></tr>
+<tr><td>Dual-process agent</td><td>Fast and slow minds, self-hosted, rebuilt in seven days</td><td>Dec 31, 2025</td><td>OpenClaw public November 2025; mainstream late January 2026</td><td>Parallel.  Migrated January 24.</td></tr>
+<tr><td>Identity as a file</td><td>A version-controlled psyche, loaded at startup</td><td>Jan 2026</td><td>SOUL.md and its kin, early 2026</td><td>Parallel</td></tr>
+<tr><td>Delegated authority</td><td>Attenuating authority for chains of people and agents</td><td>Jan 17, 2026</td><td>"Intelligent AI Delegation," February 12, 2026</td><td>26 days</td></tr>
+<tr><td>Credential-isolating gateway</td><td>Tool gateway that keeps keys away from the agent</td><td>Jan 25, 2026</td><td>MCP gateways shipping in 2025</td><td>Contemporary, for a different reason</td></tr>
+<tr><td>Bash and a file system</td><td>Workshop on giving an agent a shell and files, then getting out of its way</td><td>Feb 2026</td><td>Still spreading</td><td>Ongoing</td></tr>
+<tr><td>Portable personal memory</td><td>Open standard for file-based memory you own</td><td>Aug 1, 2026</td><td>Still waiting</td><td>Ask me in a year</td></tr>
 </tbody>
 </table>
 </div>
 
 <p>Three of these were on my disk well before the announcement.  The rest landed in step with the field.  All of them came from needing the thing.</p>
 
-<p>Why does it keep happening?  Among the contributing factors: I've had the raw material since 2011, so I hit each wall a little sooner than people starting fresh.  I work on enterprise AI platforms and governance by day, so I get nervous about permissions before I get excited about features.  And I build for exactly one demanding, forgetful user, which is a fast feedback loop.</p>
+<p>Why does it keep happening?  Among the contributing factors: I've had the raw material since 2011, so I hit each wall a little sooner than people starting fresh.  I work on enterprise AI platforms and governance by day, so I get nervous about permissions at the same time I get excited about features.  And I build for exactly one demanding, forgetful user, which is a fast feedback loop.</p>
 
 <p>Keep your notes in plain text.  Date everything.  Write the idea down the week you have it, even if it's half-baked, even if the only reader is a bot that talks like a Belter.  The future shows up on its own schedule.  It's just nice to be able to show it the timestamp.</p>
 
