@@ -111,10 +111,12 @@ June 2023 is from memory.  The recovered channel logs begin in May 2024.</div>
 
 <p>In early November 2025, I set the vault up with its own instructions for AI assistants, so any coding agent dropped into the repository would know where things go and how to link them.  That same month I started a project to turn that into a public bootstrap, including support for whichever instructions file your agent prefers (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, and friends).</p>
 
+<p>On November 13, 2025, I got to try the idea in public.  At a veterans hackathon in New York, my team built a voice career coach for transitioning service members, and the coach's entire brain was a Git repository of Markdown, served to the agent over MCP.  Scripts, curriculum, interview personas, crisis guidance: all files.  A counselor who has never written code can make the agent smarter by editing a paragraph and opening a pull request.  The <a href="https://github.com/vethackathon2025/gitmcp-context">repository</a> is public, and so is the <a href="https://github.com/vethackathon2025/gitmcp-context/blob/main/META.md">writeup</a> of how it came together.</p>
+
 <p>On November 22, 2025, I worked out a design with Claude for a memory system that used nothing but a private Git repository and a model: atomic facts in Markdown, each with a confidence and a first-seen date, Git history as the temporal layer, and a "surprise" filter so the thing would only write down what it didn't already know.  No vector database.  No service to run.  The commit log <em>is</em> the memory's memory.</p>
 
 <div class="receipt"><b>Receipts</b>
-Conversation titled "Git-based memory system for markdown knowledge," November 22, 2025.  Project folder <code>01-projects/2025-11-memex-bootstrap/</code>.  Industry marker: Andrej Karpathy's "LLM Wiki" gist, which made Markdown-wiki-maintained-by-an-agent a movement, is dated April 4, 2026.  That's about four and a half months later.</div>
+Public commits in <a href="https://github.com/vethackathon2025/gitmcp-context">vethackathon2025/gitmcp-context</a>, November 13 to 14, 2025, with the <a href="https://github.com/vethackathon2025/gitmcp-context/blob/main/META.md">writeup</a>.  Conversation titled "Git-based memory system for markdown knowledge," November 22, 2025.  Project folder <code>01-projects/2025-11-memex-bootstrap/</code>.  Industry marker: Andrej Karpathy's "LLM Wiki" gist, which made Markdown-wiki-maintained-by-an-agent a movement, is dated April 4, 2026.  That's nearly five months after the hackathon.</div>
 
 <p>When the gist landed, I recognized it.  Six days later, on April 10, 2026, I folded his vocabulary into a pilot in one corner of my own vault.  Good names are worth adopting.</p>
 
@@ -192,7 +194,7 @@ The February workshop is from memory.  The April paper is dated and published (g
 <tr><td>2011, 2014</td><td>Plain-text second brain; then Markdown</td><td>Markdown as the default memory format for agents, 2025 to 2026</td><td>A decade</td></tr>
 <tr><td>June 2023</td><td>Personal agent living in a chat app, on home automation flows</td><td>OpenClaw (as Clawdbot), November 2025</td><td>About 2.5 years</td></tr>
 <tr><td>May 28, 2024</td><td>Tiered agent memory with a precedence rule, reaction feedback, a swarm channel</td><td>Mainstream assistants began shipping memory that same spring; agent memory frameworks, 2025</td><td>In step, then ahead</td></tr>
-<tr><td>Nov 22, 2025</td><td>Git repository as agent memory and knowledge base</td><td>"LLM Wiki" gist, April 4, 2026</td><td>About 4.5 months</td></tr>
+<tr><td>Nov 13, 2025</td><td>Git repository of Markdown as an agent's knowledge base, then as its memory (Nov 22)</td><td>"LLM Wiki" gist, April 4, 2026</td><td>Nearly 5 months</td></tr>
 <tr><td>Dec 31, 2025</td><td>Dual-process, self-hosted rebuild in seven days</td><td>OpenClaw public November 2025; mainstream late January 2026</td><td>Parallel.  Migrated January 24.</td></tr>
 <tr><td>Jan 17, 2026</td><td>Delegated, attenuating authority for agent chains</td><td>"Intelligent AI Delegation," February 12, 2026</td><td>26 days</td></tr>
 <tr><td>Feb 2026</td><td>Workshop: an agent, bash, and a file system</td><td>Still spreading</td><td>Ongoing</td></tr>
