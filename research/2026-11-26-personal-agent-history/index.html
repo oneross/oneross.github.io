@@ -61,25 +61,28 @@ A solid box is a dated artifact: a file in my notes vault, a log line, a publish
 
 <p>In 2011 I started keeping a second brain in nvALT, synced through Simplenote.  One folder.  Text files.  Search as you type.  No structure to speak of, because structure is what you add after the pain shows up.</p>
 
-<p>Around 2014 I switched to Markdown, and that turned out to be the most important technical decision in this whole story.  I can't claim foresight.  Language models at the time could barely finish a sentence.  Plain files simply outlive apps, and that was enough.</p>
+<p>Around 2014 I switched to Markdown, and that turned out to be the most important technical decision in this whole story.  Plain files outlive apps.  That was the whole argument, and it was enough.</p>
 
 <p>The habit stuck.  Folders grew into PARA, notes grew links, and the pile is now a vault of roughly 8,700 Markdown files, with journal entries dated back to March 5, 2005.  Every app I used in between is a migration story.  The text survived all of them.</p>
 
 <div class="receipt soft"><b>Receipt: recollection</b>
 The 2011 and 2014 dates are from memory.  I don't have a commit to point at, because in 2011 the version control was "Simplenote probably has it."  The vault's contents and its 2005 journal files are real and countable.</div>
 
-<p>Here's the part I only understood later.  A decade of plain, linked, dated text is exactly what a language model wants to read.  I had spent eleven years building a context window by hand and didn't know it.</p>
+<p>A decade of plain, linked, dated text.  Hold that thought.</p>
 
-<h2>2. Samwise, then Zoe</h2>
-<p class="when">2023 to July 2024</p>
+<h2>2. Zoe, then Samwise</h2>
+<p class="when">June 2023 to July 2024</p>
 
-<p>I've been trying to build myself an AI assistant since 2023.  The earliest attempts left no receipts I can point to here, so they get one sentence, and that was it.</p>
+<p>In June 2023 I wired a Node-RED automation into Discord, put GPT-4 behind it, and called it Zoe.  That's the whole origin story.  Flows on one side, a chat server on the other, and a model in the middle that I could message from my phone.</p>
 
-<p>The first one that did get a name was Samwise, a Discord bot with a hobbit's manners, in May 2024.  Samwise was humble, helpful, and could not write more than a few paragraphs.  ("Oh, I'm just a hobbit with limited words and shorter tales to share.")  Fair enough, Sam.</p>
+<div class="receipt soft"><b>Receipt: recollection</b>
+June 2023 is from memory.  The channel logs I've recovered begin in May 2024, so the first year of Zoe is sworn testimony.</div>
 
-<p>On May 26, 2024, I stood up a second bot next to him and made the two of them tell each other knock-knock jokes, debate books, and co-write a story about a chemist and a parrot.  I called it testing.  It was multi-agent coordination, in the sense that a kazoo is a wind instrument.</p>
+<p>By May 2024 Zoe had company.  Samwise was a second Discord bot with a hobbit's manners: humble, helpful, and unable to write more than a few paragraphs.  ("Oh, I'm just a hobbit with limited words and shorter tales to share.")  Fair enough, Sam.</p>
 
-<p>The second bot was Zoe.  GPT-4 behind Node-RED flows, living in Discord, with a dry sense of humor and instructions to talk like a Belter from <em>The Expanse</em> about one time in ten.  On May 28, 2024, I wrote her Prime Directives, and the interesting line in there isn't about personality.  It's this:</p>
+<p>When Samwise came along, I had the two of them talk to each other.  On May 26, 2024, the logs show them trading knock-knock jokes, debating books, and co-writing a story about a chemist and a parrot.  I called it testing.  It was multi-agent coordination, in the sense that a kazoo is a wind instrument.</p>
+
+<p>Zoe, by then, had a dry sense of humor and instructions to talk like a Belter from <em>The Expanse</em> about one time in ten.  On May 28, 2024, I wrote her Prime Directives, and the interesting line in there isn't about personality.  It's this:</p>
 
 <blockquote><p>The hierarchy is zoe-alpha-memory &gt; current user instructions &gt; zoe-memory &gt; zoe-observations.</p></blockquote>
 
@@ -88,9 +91,9 @@ The 2011 and 2014 dates are from memory.  I don't have a commit to point at, bec
 <p>On June 1, 2024, I told her my son's favorite color and then asked for it back three different ways.  It's a small test.  It is also the whole problem.</p>
 
 <div class="receipt"><b>Receipts</b>
-<code>zoe/history/zoe-prime-directives-2024-05-28.md</code>, <code>early-architecture-2024-q2.md</code> (design notes, May 22 to 31, 2024), <code>pre-zoe-samwise.md</code>, and the <code>#zoe-log</code> activity log, which timestamps the color test at 10:44 on June 1, 2024.  All recovered from the Discord server in January 2026.</div>
+<code>zoe/history/zoe-prime-directives-2024-05-28.md</code>, <code>early-architecture-2024-q2.md</code> (design notes, May 22 to 31, 2024), <code>pre-zoe-samwise.md</code>, and the <code>#zoe-log</code> activity log, which timestamps the color test at 10:44 on June 1, 2024.  All recovered from the Discord server in January 2026.  These cover May 2024 onward.</div>
 
-<p>The ideas weren't all mine.  The Voyager paper gave me observations and procedural memory, and researchers had memory tiers working in 2023.  The big assistants were starting to ship memory that same spring.  What I can claim is narrower: in May 2024 I had my own working agent with tiered memory, a precedence rule, and feedback signals, held together with Discord and stubbornness, and I could change any of it by editing a channel.</p>
+<p>The ideas weren't all mine.  The Voyager paper gave me observations and procedural memory, and researchers had memory tiers working in 2023.  The big assistants were starting to ship memory that same spring.  What I can claim is narrower: by May 2024 I had my own working agent with tiered memory, a precedence rule, and feedback signals, held together with Discord and stubbornness, and I could change any of it by editing a channel.</p>
 
 <h2>3. "Are you awake?"</h2>
 <p class="when">August 2024 to October 2025</p>
