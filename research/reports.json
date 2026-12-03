@@ -274,6 +274,15 @@
       "generated": "2026-11-26",
       "published": "2026-11-26",
       "open": true
+    },
+    {
+      "slug": "2026-12-03-agent-control-plane",
+      "title": "A Control-Plane Pattern for Agent-Operated Infrastructure",
+      "theme": "AI platform strategy and operations",
+      "summary": "A reusable design for letting agents query and change accelerator fleets, networks, storage, and databases through a small set of stable verbs, with a worked GPU-fleet variant, a challenge-query test suite, and the gaps existing software leaves.",
+      "generated": "2026-12-03",
+      "published": "2026-12-03",
+      "open": true
     }
   ]
 }

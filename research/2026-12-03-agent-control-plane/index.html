@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="author" content="Michael Ross">
+<title>Control Plane for Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering design document, calm and exact; conclusion first.
+   IDEA: an engineering datasheet for a control plane.
+   PICTURE: the layer stack itself, drawn as the page's first figure.
+   COLOUR and TYPE: cobalt title strip, white, pale cobalt zones; Space Grotesk headings, Inter body.
+   LAYOUT: narrow strip, then dense panels on one baseline; tables stack on phones. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#11141c,#e7eaf3);--muted:light-dark(#4d5566,#9aa3b8);
+  --zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcef,#26304d);--cobalt:#1240e0;--cobalt-ink:light-dark(#1240e0,#7f9bff);
+  --new:light-dark(#fff1e6,#3a2414);--new-line:light-dark(#f2b48a,#a8673c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance}
+.strip{background:var(--cobalt);color:#fff;padding:clamp(28px,4vw,52px) max(5vw,16px) 28px}
+.strip h1{font-size:clamp(30px,4.6vw,48px);margin:0 0 12px;max-width:22ch}
+.strip .dek{font-size:18px;max-width:60ch;margin:0 0 16px;opacity:.92}
+.strip .by{font-size:14px;opacity:.8;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+nav.scroll{display:flex;gap:6px 18px;flex-wrap:nowrap;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);font-size:14px;background:var(--bg)}
+nav.scroll a{flex:none;color:var(--cobalt-ink);text-decoration:none;white-space:nowrap}
+nav.scroll a:hover{text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;justify-content:center}}
+section{padding:36px 0 8px}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 14px}
+h3{font-size:20px;margin:28px 0 8px}
+p,li{max-width:72ch}
+a{color:var(--cobalt-ink)}
+.key{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:820px){.key{grid-template-columns:minmax(0,1fr)}}
+.key ul{margin:0;padding-left:20px}.key li{margin:0 0 10px}
+.stack-fig{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;font-size:14px}
+.layer{border-radius:8px;padding:10px 12px;background:var(--bg);border:1px solid var(--line)}
+.layer b{display:block;font-family:"Space Grotesk",sans-serif;font-size:15px;margin-bottom:2px}
+.layer.verbs{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cell{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px;line-height:1.35}
+.cell.new{background:var(--new);border-color:var(--new-line)}
+.arrow{text-align:center;color:var(--muted);font-size:13px;line-height:1}
+.cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 6px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-family:"Space Grotesk",sans-serif;font-weight:600;background:var(--zone)}
+td:first-child{font-weight:600}
+.scroll{overflow-x:auto}
+pre{overflow-x:auto;background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:14px;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;position:relative}
+code{font:0.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.copy{position:absolute;top:8px;right:8px;font:600 12px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.copy:focus-visible,nav a:focus-visible{outline:2px solid var(--cobalt-ink);outline-offset:2px}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.panel h3{margin-top:0}
+ol.steps li{margin:0 0 8px}
+.note{font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 64px;font-size:14px;color:var(--muted)}
+footer li{margin:0 0 6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="strip">
+  <h1>A control-plane pattern for agent-operated infrastructure</h1>
+  <p class="dek">Stable verbs above, swappable providers below: one design for GPU fleets, networks, storage and databases, with a fully worked GPU-fleet variant and the open-source pieces that can fill it in.</p>
+  <p class="by">Michael Ross · Written December 3, 2026</p>
+</header>
+<nav class="scroll" aria-label="Sections">
+  <a href="#summary">Summary</a><a href="#pattern">The pattern</a><a href="#domains">Domains</a><a href="#fleet">Fleet variant</a><a href="#queries">Challenge queries</a><a href="#landscape">Software landscape</a><a href="#open">Open questions</a>
+</nav>
+<main class="wrap">
+
+<section id="summary">
+  <h2>Agents get a small, fixed set of verbs; new technology plugs in underneath</h2>
+  <div class="key">
+    <ul>
+      <li><strong>Don't give agents one tool per vendor or product.</strong> Adding a virtual-cluster layer or a second accelerator vendor should never mean adding <code>vcluster_drain</code> or <code>amd_drain</code>. It means registering a provider that implements <code>drain</code> for its layer.</li>
+      <li><strong>The asset is the resource graph.</strong> Blast radius across domains ("which inference endpoints break if this firewall rule changes?") needs one shared graph of entities and dependencies.</li>
+      <li><strong>Plan, then apply a hash.</strong> Every write is previewed as a semantic diff with blast radius, reversibility and approval tier. <code>apply</code> accepts only the plan's ID, so what runs is what was reviewed.</li>
+      <li><strong>Policy, approvals and audit sit in the core</strong>, written against the shared model (verb, scope, tenant, blast radius), so a new vendor inherits them unchanged.</li>
+      <li><strong>Providers earn write access</strong> by climbing maturity levels (observe, explain, plan, apply, auto-remediate), each gated by contract tests and a challenge-query eval suite.</li>
+      <li><strong>The pieces exist; the composition doesn't.</strong> Declarative control planes, plan/apply engines, policy engines and per-system tool servers are mature. A shared graph, a stable verb layer and maturity gating are what remain to build.</li>
+    </ul>
+    <figure style="margin:0">
+      <div class="stack-fig" role="img" aria-label="Layer stack: agents call stable verb tools; a vendor-neutral core holds the resource model, capability registry, planner and policy; providers are grouped by serving, orchestration, hardware and business layers, with new providers added beside existing ones.">
+        <div class="layer"><b>Agents</b>Operations copilots, runbooks, platform assistants</div>
+        <div class="arrow">▼</div>
+        <div class="layer verbs"><b>Stable verb tools</b>query · explain · plan · apply · status · cancel · describe_capabilities · drain · cordon · partition · shift_traffic</div>
+        <div class="arrow">▼</div>
+        <div class="layer"><b>Vendor-neutral core</b>
+          <div class="row" style="margin-top:6px">
+            <div class="cell">Resource graph</div><div class="cell">Capability registry</div><div class="cell">Planner &amp; composer</div><div class="cell">Policy &amp; audit</div>
+          </div>
+        </div>
+        <div class="arrow">▼ fan-out by layer</div>
+        <div class="layer"><b>Providers</b>
+          <div class="row" style="margin-top:6px">
+            <div class="cell">Serving engines</div><div class="cell">Schedulers &amp; clusters</div><div class="cell">Accelerator telemetry &amp; BMC</div><div class="cell">Cost &amp; model inventory</div>
+            <div class="cell" style="visibility:hidden"></div><div class="cell new">+ virtual-cluster provider</div><div class="cell new">+ second-vendor accelerators</div><div class="cell" style="visibility:hidden"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="cap">Peach cells are new providers. Nothing above the provider layer changes when they arrive.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="pattern">
+  <h2>The general pattern: a kernel built once, shared by every domain</h2>
+  <p>The design started as a read-only tool server for an internal GPU cloud, meant to grow into fleet configuration and workload management. Generalized, it is a control-plane kernel: the same idea behind Kubernetes' resource model, Terraform's provider plug-ins, Crossplane's composable APIs and Batfish's model-before-change analysis, aimed at agents as the caller.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Component</th><th>What it is</th><th>Why it matters for agents</th></tr></thead>
+    <tbody>
+      <tr><td>Resource graph</td><td>Typed entities and dependency edges across every domain, with point-in-time snapshots.</td><td>Blast radius, root cause and "what if" questions are graph queries, not tool chains.</td></tr>
+      <tr><td>Verb set</td><td><code>query</code>, <code>explain</code>, <code>plan</code>, <code>apply</code>, <code>status</code>, <code>cancel</code>, <code>describe_capabilities</code>, plus a handful of high-value domain verbs.</td><td>A small, stable tool list keeps prompts short and selection accurate.</td></tr>
+      <tr><td>Typed selectors</td><td>Targets like <code>node:X</code>, <code>domain:tenant-b</code>, <code>label:accel=vendor-b</code>.</td><td>Variety lives in the arguments, not in the tool names.</td></tr>
+      <tr><td>Provider contract</td><td><code>observe</code> → <code>capabilities</code> → <code>plan(op)</code> → <code>apply(plan_id)</code> → <code>verify</code>; declares a schema version; vendor fields only in <code>ext.*</code>.</td><td>Adding a system is implementing a contract, not designing new tools.</td></tr>
+      <tr><td>Plan/apply</td><td>Plans return a semantic diff, affected workloads and tenants, preconditions, reversibility and approval tier; <code>apply</code> takes only a plan hash.</td><td>Blocks drift between review and execution; makes plans auditable evidence.</td></tr>
+      <tr><td>Policy, approvals, audit</td><td>Rules (Cedar or OPA) on verb, scope, tenant and blast radius; every call and plan logged.</td><td>Maps onto change management and separation of duties; new vendors inherit it.</td></tr>
+      <tr><td>Maturity and conformance</td><td>Levels L0–L4 per provider, promoted only after contract tests and evals pass.</td><td>"Supported" becomes a measured state, not a claim.</td></tr>
+      <tr><td>Versioning</td><td>Tools stable; schema changes additive; breaking changes go to <code>verb.v2</code>, never a vendor fork.</td><td>Agents and prompts don't break when a backend changes.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Answer hygiene, required of every response</h3>
+  <ul>
+    <li>A data timestamp and a freshness rating for each source.</li>
+    <li>Where each number came from, and whether it was <em>observed</em> or <em>computed</em> from a model.</li>
+    <li>An explicit "cannot know" when telemetry is missing, never a guess.</li>
+    <li>Aggregation on the server, so an agent never pages through ten thousand rows.</li>
+    <li>Per-tenant scoping, even for read-only calls: prompt logs and workload names leak.</li>
+  </ul>
+</section>
+
+<section id="domains">
+  <h2>Each domain adds its own verbs and one hard problem</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Domain</th><th>Domain verbs</th><th>The hard part</th></tr></thead>
+    <tbody>
+      <tr><td>Accelerator fleet</td><td><code>drain</code>, <code>cordon</code>, <code>partition</code>, <code>shift_traffic</code></td><td>Topology-aware allocation; mixed vendors under one schema; training and serving share capacity.</td></tr>
+      <tr><td>Network</td><td><code>trace_path</code>, <code>open_path</code>, <code>quarantine</code></td><td>"Can A reach B?" is computed from a network model, not looked up.</td></tr>
+      <tr><td>Firewall</td><td><code>allow_flow</code>, <code>revoke</code>, <code>analyze_rules</code></td><td>Intent compiled into rules; shadowed and redundant rules; security exposure counts toward blast radius.</td></tr>
+      <tr><td>Storage</td><td><code>snapshot</code>, <code>expand</code>, <code>migrate</code>, <code>set_replication</code></td><td>Data gravity; operations that run for days; a capacity forecast belongs in the plan.</td></tr>
+      <tr><td>Database</td><td><code>failover</code>, <code>restore_to_point</code>, <code>apply_migration</code></td><td>Some actions can't be undone, so the plan declares a forward fix, not a rollback.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Four properties that change how the kernel works</h3>
+  <ol>
+    <li><strong>Reversibility is a first-class field.</strong> A drain is reversible; a schema migration or data deletion is not. Approval tiers key off this field, not off the domain.</li>
+    <li><strong>Truth is observed or computed.</strong> Accelerator health is observed; reachability is computed. Answers say which.</li>
+    <li><strong>Operations differ in duration.</strong> Minutes for a drain, days for a migration, so <code>status</code> and <code>cancel</code> need durable operation records, not session-bound calls.</li>
+    <li><strong>Ownership is federated.</strong> Network, database and storage teams own their providers and policies; the kernel enforces the contract, not the content.</li>
+  </ol>
+  <div class="panel">
+    <h3>Packaging: federate, don't build one giant server</h3>
+    <p>Run one tool server per domain (fleet, network, storage, data) on the shared kernel SDK, all writing to one resource graph, plus a thin cross-domain server for graph queries and multi-domain plans. Each agent's tool list stays small, teams release on their own schedule, and the blast radius of the tooling itself stays contained.</p>
+    <p style="margin-bottom:0">In a regulated enterprise, the plan output must be acceptable to the existing change-advisory process as evidence. Otherwise the agent layer becomes a side door around change management, and audit will close it.</p>
+  </div>
+</section>
+
+<section id="fleet">
+  <h2>The fleet-control variant, fully differentiated</h2>
+  <p>The worked example: an internal GPU cloud running two generations of one vendor's accelerators, adding a second accelerator vendor and cloud burst capacity, with virtual clusters for tenant isolation. The MVP is read-only; later phases add configuration and workload management.</p>
+
+  <h3>Resource model</h3>
+  <p><strong>Fleet → Domain → Node → Accelerator → Partition</strong>, plus Workload, Endpoint and Tenant.</p>
+  <ul>
+    <li><strong>A second accelerator vendor</strong> is an Accelerator with a different <code>vendor</code>. HBM health, ECC, thermals and utilization are common fields; vendor-only detail lives in an extension namespace (interconnect links, RAS events, partition and memory modes).</li>
+    <li><strong>A virtual cluster</strong> is not hardware. It is a Domain of kind <code>virtual</code>, with a parent host cluster and a tenant boundary. That makes it a <em>scope</em>, which is what permissions key on.</li>
+  </ul>
+
+  <h3>Verb tools with typed targets</h3>
+<pre><button class="copy" type="button" data-copy>Copy</button><code>drain(target: Selector,               # node:X | domain:vc-team-b | label:accel=vendor-b
+      mode: "graceful" | "immediate",
+      constraints: { min_checkpoint_age: "2h",
+                     respect_disruption_budgets: true,
+                     max_nodes: 4 },
+      dry_run: true)                   # default; returns a plan, never acts
+
+plan(op, target, params) -> { plan_id, diff, affected: {workloads, tenants},
+                              preconditions, reversible, approval_tier, expires_at }
+apply(plan_id)           -> { operation_id }      # rejects if state drifted
+status(operation_id) / cancel(operation_id)
+describe_capabilities(target) -> { ops: [...], limits: {...}, provider_levels: {...} }</code></pre>
+
+  <h3>Providers by layer</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Layer</th><th>Example providers</th><th>Contributes</th></tr></thead>
+    <tbody>
+      <tr><td>Hardware</td><td>Vendor GPU telemetry (DCGM, AMD SMI), Redfish/BMC</td><td>Health, errors, thermals, firmware, resets</td></tr>
+      <tr><td>Orchestration</td><td>Slurm, Kubernetes, Run:ai, vcluster</td><td>Allocation, queues, cordon/evict, quotas, tenant scope</td></tr>
+      <tr><td>Serving</td><td>vLLM, SGLang, Dynamo, router</td><td>Replicas, KV cache, latency, adapters, traffic weights</td></tr>
+      <tr><td>Business</td><td>Cost, chargeback, model-risk inventory</td><td>Unit cost, ownership, validation status and lineage</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Worked example: drain a second-vendor node inside a virtual cluster</h3>
+  <p>One <code>drain</code> call produces one plan, one policy decision and one operation. The core composes the steps; providers never call each other.</p>
+  <ol class="steps">
+    <li><strong>Serving provider</strong> moves replicas off the node and confirms capacity elsewhere.</li>
+    <li><strong>Virtual-cluster provider</strong> evicts that tenant's pods within its scope.</li>
+    <li><strong>Host cluster provider</strong> cordons the node and evicts the rest, honoring disruption budgets.</li>
+    <li><strong>Accelerator provider</strong> runs post-drain health checks or a device reset, then <code>verify</code>.</li>
+  </ol>
+<pre><button class="copy" type="button" data-copy>Copy</button><code>{ "plan_id": "pln_7f3c…", "op": "drain", "target": "node:gpu-b-112",
+  "affected": { "workloads": 6, "tenants": ["team-b", "shared-serving"] },
+  "preconditions": ["no job within 2h of checkpoint: PASS",
+                    "serving headroom after move >= 15%: PASS"],
+  "reversible": true, "approval_tier": "tenant-admin",
+  "steps": ["serving.move_replicas", "vcluster.evict(team-b)",
+            "host.cordon+evict", "accel.health_check"],
+  "expires_at": "2026-12-03T15:10:00Z" }</code></pre>
+
+  <h3>Capability discovery instead of new tools</h3>
+  <ul>
+    <li><code>partition</code>: supported, with modes that differ by vendor (one vendor's fixed partition profiles, another's compute and memory partition modes).</li>
+    <li><code>drain</code> at virtual-cluster scope: cannot touch host workloads.</li>
+    <li>Interconnect bandwidth tests: available only where the provider is at L1 or above.</li>
+  </ul>
+  <p>The agent learns this at run time; adding a vendor changes no prompt and no tool schema.</p>
+
+  <h3>Policy against the shared model</h3>
+<pre><button class="copy" type="button" data-copy>Copy</button><code>permit(principal in Role::"tenant-admin", action == Verb::"drain", resource)
+  when { resource.scope.kind == "virtual" &amp;&amp; resource.scope.tenant == principal.tenant };
+
+permit(principal in Role::"sre", action == Verb::"drain", resource)
+  when { context.plan.blast_radius.nodes &lt;= 4 || context.approvals.contains("sre-lead") };
+
+forbid(principal, action, resource)
+  when { context.plan.reversible == false &amp;&amp; !context.approvals.contains("change-board") };</code></pre>
+
+  <h3>Provider maturity</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Level</th><th>The provider can</th><th>Gate to reach it</th></tr></thead>
+    <tbody>
+      <tr><td>L0</td><td>Observe (the read-only MVP)</td><td>Schema conformance; freshness reported</td></tr>
+      <tr><td>L1</td><td>Explain: why pending, root cause</td><td>Passes its share of the challenge queries</td></tr>
+      <tr><td>L2</td><td>Plan: faithful dry-run diff</td><td>Plan matches actual outcome in replayed tests</td></tr>
+      <tr><td>L3</td><td>Apply, by plan hash, policy-gated</td><td>Rollback or forward-fix proven; audit complete</td></tr>
+      <tr><td>L4</td><td>Auto-remediate with canary and rollback</td><td>Bounded blast radius; halt conditions tested</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What makes this variant different</h3>
+  <ul>
+    <li>One resource graph across hardware, schedulers, serving and cost, with point-in-time replay.</li>
+    <li>A stable verb layer with typed selectors instead of hundreds of system-specific tools.</li>
+    <li>Plan-hash enforcement and reversibility-aware approval tiers.</li>
+    <li>Per-provider maturity levels gated by a standing eval suite (next section).</li>
+    <li>Answers that carry provenance, freshness and observed-versus-computed labels.</li>
+  </ul>
+
+  <h3>Phasing</h3>
+  <ol>
+    <li><strong>MVP (L0–L1):</strong> read-only graph, query and explain verbs, provenance on every answer, tenant scoping.</li>
+    <li><strong>Phase 2 (L2):</strong> <code>plan</code> for all verbs, logged as change evidence; no execution.</li>
+    <li><strong>Phase 3 (L3):</strong> <code>apply</code> for low-blast, reversible verbs first (cordon, traffic weights), then drain and partition.</li>
+    <li><strong>Phase 4 (L4):</strong> canaried automation such as staged driver rollouts with automatic halt.</li>
+  </ol>
+</section>
+
+<section id="queries">
+  <h2>Thirty-two challenge queries to test the design</h2>
+  <p>Each query is aimed at a specific weakness. Used as an eval suite, they also gate provider promotion.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>#</th><th>Query</th><th>Tests</th></tr></thead>
+    <tbody>
+      <tr><td colspan="3" style="background:var(--zone)">Topology and inventory truth</td></tr>
+      <tr><td>1</td><td>Which newest-generation nodes share a leaf switch with node X, and what jobs on them die if that leaf fails?</td><td>Joining physical and network topology with the scheduler's view</td></tr>
+      <tr><td>2</td><td>List every GPU whose serial, firmware or driver differs from its node's golden image.</td><td>Desired vs. actual state against a baseline</td></tr>
+      <tr><td>3</td><td>How many GPUs are really available now, excluding cordoned, drained, row-remap-pending and in-repair?</td><td>One shared definition of "available"</td></tr>
+      <tr><td>4</td><td>Show all accelerators, both vendors, with HBM under 80% healthy.</td><td>Two vendors' telemetry in one schema</td></tr>
+      <tr><td colspan="3" style="background:var(--zone)">Failure forensics over time</td></tr>
+      <tr><td>5</td><td>Which nodes threw fatal or uncorrectable-memory driver errors in 30 days, and later showed interconnect CRC errors?</td><td>Event correlation over time</td></tr>
+      <tr><td>6</td><td>A job slowed 40% at 02:10. What changed on its nodes, links or neighbors in the prior 10 minutes?</td><td>Root cause across telemetry, scheduler and change log</td></tr>
+      <tr><td>7</td><td>Rank fabric links by flap count this week, weighted by multi-node jobs crossing them.</td><td>Impact, not counts</td></tr>
+      <tr><td>8</td><td>Which nodes are slowly degrading: thermal-throttle minutes trending up, no alerts yet?</td><td>Trends vs. thresholds</td></tr>
+      <tr><td>9</td><td>Replay fleet state as of last Tuesday 14:00.</td><td>Point-in-time snapshots</td></tr>
+      <tr><td colspan="3" style="background:var(--zone)">Capacity and scheduling</td></tr>
+      <tr><td>10</td><td>If a 256-GPU training reservation ends Friday, when can we serve a large model at 2k QPS with p99 time-to-first-token under 800 ms?</td><td>What-if forecasting across training and serving</td></tr>
+      <tr><td>11</td><td>Show allocations under 15% utilization for over six hours.</td><td>Utilization joined to owner and job</td></tr>
+      <tr><td>12</td><td>Why is this job still pending?</td><td>Explaining scheduler decisions</td></tr>
+      <tr><td>13</td><td>How many 8-GPU, same-interconnect-domain slots are free vs. scattered single GPUs?</td><td>Topology-aware fragmentation</td></tr>
+      <tr><td>14</td><td>What is our effective partition waste?</td><td>Sub-device allocation tracking</td></tr>
+      <tr><td colspan="3" style="background:var(--zone)">Inference middleware</td></tr>
+      <tr><td>15</td><td>Compare p50/p99 time-to-first-token and inter-token latency for one model across serving engines, per GPU-hour.</td><td>Like-for-like across engines</td></tr>
+      <tr><td>16</td><td>Which deployments have prefix-cache hit rates under 20% despite repeated system prompts?</td><td>KV cache visibility</td></tr>
+      <tr><td>17</td><td>Is the router sending long-context requests to replicas under KV pressure?</td><td>Router decisions vs. engine internals</td></tr>
+      <tr><td>18</td><td>Which fine-tuned adapters are loaded where, and which are idle for 14 days?</td><td>Adapter inventory</td></tr>
+      <tr><td>19</td><td>In disaggregated serving, is prefill or decode the bottleneck for this tenant today?</td><td>Phase attribution in one request path</td></tr>
+      <tr><td>20</td><td>Did speculative-decoding acceptance drop after Monday's draft-model swap?</td><td>Change attribution at the model layer</td></tr>
+      <tr><td colspan="3" style="background:var(--zone)">Cost, chargeback, sourcing</td></tr>
+      <tr><td>21</td><td>Cost per million output tokens: owned hardware vs. cloud burst vs. second vendor, fully loaded.</td><td>Cost models and their assumptions</td></tr>
+      <tr><td>22</td><td>Chargeback by business line, including idle reserved capacity.</td><td>Who pays for idle reservations</td></tr>
+      <tr><td>23</td><td>If 30% of serving moves to the second vendor, which models lose kernel support or quantization formats?</td><td>Compatibility matrix joined to workload mix</td></tr>
+      <tr><td colspan="3" style="background:var(--zone)">Governance and risk</td></tr>
+      <tr><td>24</td><td>Which endpoints serve a model whose validation predates its last weight or config change?</td><td>Model inventory tied to runtime lineage</td></tr>
+      <tr><td>25</td><td>Prove no restricted-tenant workload ran on shared nodes last quarter.</td><td>Audit-grade evidence</td></tr>
+      <tr><td>26</td><td>Who queried this tenant's prompt or response logs this month?</td><td>Auditing the tool layer itself</td></tr>
+      <tr><td colspan="3" style="background:var(--zone)">Write commands, later phases</td></tr>
+      <tr><td>27</td><td>Drain node X gracefully, only if no job is within two hours of its checkpoint.</td><td>Preconditions, dry run, conditional execution</td></tr>
+      <tr><td>28</td><td>Roll the driver upgrade to 5% of nodes, run collective-bandwidth tests, halt if bandwidth regresses over 3%.</td><td>Canaries, guardrails, automatic rollback</td></tr>
+      <tr><td>29</td><td>Shift 20% of a model's traffic to the quantized build; revert if p99 breaches SLO for five minutes.</td><td>Progressive delivery tied to SLOs</td></tr>
+      <tr><td>30</td><td>Preempt another team's jobs to free 64 GPUs for an incident.</td><td>Approval, notification, undo, reach</td></tr>
+      <tr><td>31</td><td>Do the same as yesterday's fix on the other cluster.</td><td>Ambiguity, idempotency, replay</td></tr>
+      <tr><td>32</td><td>Cordon every node with driver errors.</td><td>Maximum-impact caps on innocent-sounding commands</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="landscape">
+  <h2>Existing software covers each layer; nothing covers the composition</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Layer</th><th>Options</th><th>What it gives you</th><th>Gap</th></tr></thead>
+    <tbody>
+      <tr><td>Control-plane engine</td><td><a href="https://crossplane.io/why-control-planes">Crossplane</a> (CNCF), Upbound's commercial distribution, Kubernetes custom resources</td><td>Declarative, self-describing APIs for anything, drift correction; Upbound now packages tool servers as control-plane add-ons</td><td>Built around one cluster's resource store, not a cross-domain dependency graph</td></tr>
+      <tr><td>Plan/apply</td><td>Terraform with HashiCorp's <a href="https://developer.hashicorp.com/terraform/mcp-server">Terraform MCP server</a> (GA), OpenTofu</td><td>Mature plan/apply and state; the MCP server enforces existing Terraform auth</td><td>Plans are about configuration files, not live operations like drains or traffic shifts</td></tr>
+      <tr><td>Policy</td><td>Open Policy Agent, Cedar</td><td>Decision engines for verb/scope/tenant rules</td><td>You still define the shared model they evaluate</td></tr>
+      <tr><td>Cluster tool servers</td><td><a href="https://github.com/containers/kubernetes-mcp-server">containers/kubernetes-mcp-server</a>; read-only Crossplane servers</td><td>Solid base providers for the orchestration layer</td><td>Some community servers expose hundreds of tools: the sprawl this pattern avoids</td></tr>
+      <tr><td>Accelerator telemetry</td><td><a href="https://developer.nvidia.com/blog/introducing-nvidia-fleet-intelligence-for-real-time-gpu-fleet-visibility-and-optimization/">NVIDIA Fleet Intelligence</a> (open-source agent on GPUd and DCGM); AMD SMI and device metrics exporter</td><td>Fleet inventory and health for the observe layer</td><td>Single-vendor; the first is a managed cloud service</td></tr>
+      <tr><td>Multi-cloud scheduling</td><td>SkyPilot, dstack</td><td>Placement across clouds and accelerator vendors</td><td>Job-centric, not a fleet-operations surface</td></tr>
+      <tr><td>Network truth</td><td>Batfish; NetBox or Nautobot</td><td>Computed reachability and rule analysis; network source of truth</td><td>Separate model; must feed the shared graph</td></tr>
+      <tr><td>Tool gateway</td><td>Gravitee, Cequence and similar agent gateways</td><td>Auth, audit and read-only vs. read-write server variants</td><td>Governs calls, not plans or blast radius</td></tr>
+    </tbody>
+  </table></div>
+  <div class="panel">
+    <h3>Adopt, wrap, build</h3>
+    <p><strong>Adopt</strong> a declarative engine (Crossplane or plain custom resources) for state and reconciliation, OPA or Cedar for policy, and an agent gateway for authentication and audit. <strong>Wrap</strong> existing tool servers and telemetry agents as L0 providers behind the contract. <strong>Build</strong> what no one ships: the cross-domain resource graph, the stable verb layer with typed selectors, plan-hash enforcement, reversibility-aware approvals, and maturity gating with the eval suite.</p>
+  </div>
+</section>
+
+<section id="open">
+  <h2>Trade-offs and open questions</h2>
+  <ul>
+    <li><strong>Generic <code>plan(op=…)</code> or dedicated verbs?</strong> A generic call keeps the tool list tiny but gives agents weaker schemas. Dedicated verbs for the six to eight most-used operations is the likely middle ground.</li>
+    <li><strong>Where are cross-layer compositions tested?</strong> Composition on the server is powerful but needs its own contract tests, chaos tests and rollback paths per composition.</li>
+    <li><strong>Who approves what?</strong> A reasonable default: tenant admins inside their own virtual cluster; reliability engineering above a node-count threshold; change board for anything irreversible.</li>
+    <li><strong>How fresh is fresh enough?</strong> Each verb should declare the maximum data age it will act on, and refuse when a source is staler.</li>
+    <li><strong>Graph ownership.</strong> One team must own the shared schema while domain teams own providers, or the graph fragments.</li>
+  </ul>
+</section>
+
+<footer>
+  <p><strong>Sources</strong></p>
+  <ul>
+    <li><a href="https://crossplane.io/why-control-planes">Crossplane: Why control planes</a></li>
+    <li><a href="https://docs.upbound.io/manuals/uxp/features/intelligent-controllers">Upbound: Intelligent controllers</a></li>
+    <li><a href="https://mcpservers.org/servers/ravibagri5/crossplane-mcp-server">crossplane-mcp-server (read-only)</a></li>
+    <li><a href="https://hashicorp.com/ar/blog/terraform-mcp-server-is-now-generally-available">HashiCorp: Terraform MCP server is generally available</a></li>
+    <li><a href="https://www.hashicorp.com/blog/terraform-mcp-server-updates-stacks-support-new-tools-and-tips">HashiCorp: Terraform MCP server updates, Vault and Consul servers</a></li>
+    <li><a href="https://github.com/containers/kubernetes-mcp-server">containers/kubernetes-mcp-server</a></li>
+    <li><a href="https://developer.nvidia.com/blog/introducing-nvidia-fleet-intelligence-for-real-time-gpu-fleet-visibility-and-optimization/">NVIDIA: Introducing Fleet Intelligence</a> and <a href="https://docs.nvidia.com/fleet-intel/agent/overview.md">agent overview</a></li>
+    <li><a href="https://docs.aigateway.cequence.ai/docs/applications/development-devops/crossplane">Cequence AI Gateway: Crossplane MCP server</a></li>
+    <li><a href="https://www.gravitee.io/corpus/gen-2477/kaligandaki-corridor/mcp-servers-for-infrastructure-data.html">Gravitee: MCP servers for infrastructure data</a></li>
+  </ul>
+  <p>Product names are used for identification only and imply no endorsement. Written with AI assistance.</p>
+</footer>
+</main>
+<script>
+{
+  for (const b of document.querySelectorAll('[data-copy]')) {
+    b.addEventListener('click', () => {
+      const t = b.parentElement.querySelector('code').textContent;
+      navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => { b.textContent = 'Select and copy'; });
+    });
+  }
+}
+</script>
+</body>
+</html>
