@@ -3,14 +3,6 @@
   "intro": "Research reports on AI platforms, agents, and infrastructure.  Most reports are password-protected.",
   "reports": [
     {
-      "slug": "2026-11-13-model-onboarding",
-      "title": "Bringing Open-Weight Models into a Regulated Enterprise",
-      "theme": "AI security, governance, and policy",
-      "summary": "A first-principles guide to evaluating and onboarding downloadable AI models: the questions to ask about rights, artifacts, behavior, and reach, how the main security and safety frameworks relate, and a reference process.",
-      "generated": "2026-11-13",
-      "published": "2026-11-13"
-    },
-    {
       "slug": "2026-11-09-gpu",
       "title": "Sizing GPU Capacity for Long-Context Agentic Inference",
       "theme": "Inference and GPU infrastructure",
@@ -48,14 +40,6 @@
       "theme": "AI platform strategy and operations",
       "summary": "Market options and reference stacks for a self-service fine-tuning offering on owned and cloud accelerators, with a phased build plan.",
       "generated": "2026-11-05",
-      "published": "2026-11-09"
-    },
-    {
-      "slug": "2026-11-04-operating-model",
-      "title": "Operating Model for a Regulated GPU Platform",
-      "theme": "AI platform strategy and operations",
-      "summary": "How to organize reliability, platform engineering, and automation for a self-service on-premises GPU platform, with illustrative scenarios and discovery questions.",
-      "generated": "2026-11-04",
       "published": "2026-11-09"
     },
     {
@@ -203,14 +187,6 @@
       "published": "2026-11-09"
     },
     {
-      "slug": "2026-11-13-model-assurance-v2",
-      "title": "Enterprise Open-Weight Model Assurance and Onboarding, Version 2",
-      "theme": "AI security, governance, and policy",
-      "summary": "A guide to sourcing, evaluating, and operating open-weight models, including evidence requirements, control boundaries, and a proposed onboarding process.",
-      "generated": "2026-11-13",
-      "published": "2026-11-13"
-    },
-    {
       "slug": "2026-11-12-environment-management",
       "title": "Separating Infrastructure Qualification from Workload Testing",
       "theme": "Inference and GPU infrastructure",
@@ -223,14 +199,6 @@
       "title": "Designing GPU Fleet Topology and Scheduling Boundaries",
       "theme": "Inference and GPU infrastructure",
       "summary": "How fleets, clusters, fabrics, and node pools shape scheduling boundaries.",
-      "generated": "2026-11-12",
-      "published": "2026-11-13"
-    },
-    {
-      "slug": "2026-11-12-lifecycle-ownership",
-      "title": "Who Owns GPU Platform Upgrades and Remediation?",
-      "theme": "Inference and GPU infrastructure",
-      "summary": "An operating model for driver upgrades and vulnerability response across infrastructure, workload, and support teams.",
       "generated": "2026-11-12",
       "published": "2026-11-13"
     },
@@ -259,14 +227,6 @@
       "published": "2026-11-16"
     },
     {
-      "slug": "2026-11-21-brief",
-      "title": "Big Bets for AI Infrastructure",
-      "theme": "Inference and GPU infrastructure",
-      "summary": "Ideas for making AI infrastructure more resilient, widening access to inference, and simplifying cluster repair.",
-      "generated": "2026-11-21",
-      "published": "2026-11-21"
-    },
-    {
       "slug": "2026-11-26-personal-agent-history",
       "title": "Fifteen Years of Talking to My Notes: A Personal History of Agent and Knowledge Architecture",
       "theme": "Agent design and architecture",
@@ -283,6 +243,14 @@
       "generated": "2026-12-03",
       "published": "2026-12-03",
       "open": true
+    },
+    {
+      "slug": "2026-12-12-infrastructure-clocks",
+      "title": "The Three Clocks of Infrastructure Engineering",
+      "theme": "AI platform strategy and operations",
+      "summary": "A model for how infrastructure teams handle demand, planned change, and disruptions, with a guide for studying the work and choosing where to improve it.",
+      "generated": "2026-12-12",
+      "published": "2026-12-12"
     }
   ]
 }
