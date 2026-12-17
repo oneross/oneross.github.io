@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="author" content="Michael Ross">
+<title>GPU fleet simulator, tier 1: build guide for a coding agent</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b0f14);--ink:light-dark(#141a21,#e6ebf1);--muted:light-dark(#52606d,#9aa7b4);
+  --zone:light-dark(#f1f5f4,#131b22);--line:light-dark(#d4dcd9,#27333d);--brand:#0b5d4b;--brand-ink:light-dark(#0b5d4b,#5fd0b3);
+  --warn:light-dark(#fff4e0,#3a2a10);--warn-line:light-dark(#e8b45a,#9c6f1f)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance}
+.strip{background:var(--brand);color:#fff;padding:clamp(28px,4vw,48px) max(5vw,16px) 26px}
+.strip h1{font-size:clamp(28px,4.4vw,44px);margin:0 0 12px;max-width:24ch}
+.strip .dek{font-size:18px;max-width:64ch;margin:0 0 14px;opacity:.94}
+.strip .by{font-size:14px;opacity:.82;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+nav.top{display:flex;gap:6px 16px;overflow-x:auto;padding:11px max(4vw,16px);border-bottom:1px solid var(--line);font-size:14px;background:var(--bg)}
+nav.top a{flex:none;color:var(--brand-ink);text-decoration:none;white-space:nowrap}
+nav.top a:hover{text-decoration:underline}
+@media(min-width:900px){nav.top{position:sticky;top:0;z-index:5}}
+section{padding:30px 0 6px}
+h2{font-size:clamp(23px,3vw,30px);margin:0 0 12px}
+h3{font-size:19px;margin:26px 0 8px}
+p,li{max-width:74ch}
+a{color:var(--brand-ink)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 8px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--zone);font-weight:600}
+td:first-child{font-weight:600}
+.scroll{overflow-x:auto}
+pre{overflow-x:auto;background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:14px;margin:10px 0;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;position:relative;tab-size:2}
+code{font:0.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+pre code{font-size:inherit;overflow-wrap:normal}
+.copy{position:sticky;float:right;top:6px;right:6px;margin:-6px -6px 0 8px;font:600 12px -apple-system,"Segoe UI",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:5px 9px;min-height:30px;cursor:pointer}
+.copy:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0}
+.panel h3{margin-top:0}
+.warn{background:var(--warn);border-color:var(--warn-line)}
+.note{font-size:14px;color:var(--muted)}
+details.file{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--bg)}
+details.file>summary{cursor:pointer;padding:10px 14px;font:600 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+details.file>summary span{font:400 13px -apple-system,"Segoe UI",sans-serif;color:var(--muted);margin-left:8px}
+details.file pre{margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 8px 8px}
+.fig{display:grid;gap:8px;background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;margin:12px 0}
+.fig .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.fig .row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.35}
+.box b{display:block;font-size:14.5px}
+.box.real{border-color:var(--brand-ink);border-width:2px}
+.box.fake{border-style:dashed}
+.fig .cap{font-size:13px;color:var(--muted);margin:2px 0 0}
+ol.steps>li{margin:0 0 10px}
+footer{border-top:1px solid var(--line);margin-top:36px;padding:22px 0 60px;font-size:14px;color:var(--muted)}
+footer li{margin:0 0 6px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:7px 6px}}
+</style>
+</head>
+<body>
+<header class="strip">
+  <h1>GPU fleet simulator, tier 1: a build guide for a coding agent</h1>
+  <p class="dek">A replica of a GPU fleet's scheduling behaviour with no GPUs, no containers and no root: seven upstream binaries from three projects, plus the Python standard library. Written to be executed by an agent inside an environment with install controls.</p>
+  <p class="by">Michael Ross · Written December 17, 2026</p>
+</header>
+<nav class="top" aria-label="Sections">
+  <a href="#brief">Agent brief</a><a href="#scope">Scope</a><a href="#decisions">Decisions</a><a href="#bom">Bill of materials</a><a href="#host">Host</a><a href="#build">Build steps</a><a href="#files">Files</a><a href="#variety">Variety</a><a href="#workload">Workload</a><a href="#metrics">Metrics</a><a href="#scenarios">Scenarios</a><a href="#faults">Faults</a><a href="#tests">Acceptance tests</a><a href="#pathb">Containers</a><a href="#security">Review notes</a><a href="#trouble">Troubleshooting</a><a href="#provenance">Provenance</a>
+</nav>
+<main class="wrap">
+
+<section id="brief">
+<h2>Agent brief</h2>
+<div class="panel">
+<p><b>Goal.</b> Build <code>gpusim</code> tier 1: a local Kubernetes control plane whose nodes, pods and GPUs are simulated, a seeded workload generator, a recorder and a scorecard. It answers scheduling, quota, fragmentation and capacity questions about a GPU fleet without touching one.</p>
+<p><b>Done means.</b> Acceptance tests AT-1 to AT-10 pass, AT-11 is measured, and you hand back the repository, the intake record, the test log and the first scorecard.</p>
+<p><b>Read in this order.</b> This brief, the bill of materials, the build steps, then the acceptance tests. Everything else is reference.</p>
+</div>
+<h3>Rules you do not break</h3>
+<ol>
+<li><b>No elevated rights.</b> No root and no sudo. Write only inside the project directory.</li>
+<li><b>Install only what the bill of materials lists.</b> No package manager, no <code>pip</code>, no container pulls on the binary path.</li>
+<li><b>Use the approved channel.</b> Fetch binaries only from the location the operator names, such as an internal artifact repository, or use files already staged. If a download is blocked, stop and report. Do not look for another route.</li>
+<li><b>Leave network safety settings alone.</b> Never turn off TLS verification or change proxy settings.</li>
+<li><b>Never touch a real cluster.</b> Do not read or write <code>~/.kube/config</code>. Run every kubectl command through <code>k</code> or <code>simlib.kubectl</code>, which refuse any server other than <code>https://127.0.0.1:16443</code>. The single exception is <code>record.py --allow-remote</code>, which is read-only and runs only when the operator asks for a production recording.</li>
+<li><b>No real data in the simulator.</b> No real namespaces, user names, image names or secrets. Production recordings are anonymized at capture.</li>
+<li><b>Verify before first use.</b> Record the SHA-256 of every binary and compare it with the publisher's value where one exists.</li>
+<li><b>Stop and report</b> on a failed preflight, a hash mismatch, a port conflict, any step that asks for more rights, or an acceptance test that fails twice.</li>
+</ol>
+<p><b>Report back:</b> versions and hashes used, every deviation from this guide and why, the acceptance test log, the scorecard, and host CPU and memory at the scale test.</p>
+<div class="panel warn">
+<p><b>Verification status of this guide.</b> Commands and configuration were checked against the KWOK v0.8.0 source and documentation and the Kubernetes documentation on December 17, 2026. They were not run end to end, because the authoring environment could not download the upstream binaries. The Python tools were exercised offline against a stand-in cluster. Treat the acceptance tests as the authority, and expect to adjust details. The four points most worth checking first are listed under <a href="#provenance">Provenance</a>.</p>
+</div>
+</section>
+
+<section id="scope">
+<h2>What tier 1 is</h2>
+<p>Tier 1 runs the real Kubernetes control plane and fakes everything beneath it. The scheduler, quota and eviction logic are the production binaries, so their decisions match a real cluster of the same version. Nodes and pods are API objects only.</p>
+<div class="fig" role="img" aria-label="Tier 1 components: tools feed a real control plane; KWOK fakes the nodes and pods">
+  <div class="row">
+    <div class="box"><b>fleetgen</b>fleet spec to Node objects</div>
+    <div class="box"><b>loadgen</b>scenario or trace to paced pods</div>
+    <div class="box"><b>record</b>polls pods and nodes</div>
+    <div class="box"><b>scorecard</b>recording to metrics</div>
+  </div>
+  <div class="row">
+    <div class="box real"><b>kube-apiserver</b>real binary</div>
+    <div class="box real"><b>kube-scheduler</b>real, three profiles</div>
+    <div class="box real"><b>kube-controller-manager</b>real: Deployments, quotas, eviction</div>
+    <div class="box real"><b>etcd</b>real, loopback only</div>
+  </div>
+  <div class="row">
+    <div class="box fake"><b>KWOK controller</b>plays kubelet for every node</div>
+    <div class="box fake"><b>Nodes</b>declare CPU, memory, GPUs</div>
+    <div class="box fake"><b>Pods</b>never run anything</div>
+    <div class="box fake"><b>GPUs</b>counts and labels only</div>
+  </div>
+  <p class="cap">Solid border: real upstream binary. Dashed border: simulated. Top row: the tools this guide adds, standard library Python.</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Tier 1 answers</th><th>Tier 1 cannot answer</th></tr></thead>
+<tbody>
+<tr><td>Where pods land under a given scheduler configuration</td><td>Anything that needs a running container or a kubelet</td></tr>
+<tr><td>Queue wait, utilization and fragmentation under a given demand</td><td>Device plugin, driver or GPU Operator behaviour</td></tr>
+<tr><td>Effect of quotas, priorities, preemption, taints and pool isolation</td><td>Model performance, CUDA, interconnect throughput</td></tr>
+<tr><td>Capacity what-ifs: add nodes, lose a rack, add a burst pool</td><td>Provisioning, firmware and operating system lifecycle</td></tr>
+<tr><td>Behaviour change across Kubernetes versions</td><td>Gang scheduling and fair-share queues, without the container path</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="decisions">
+<h2>Decisions already made</h2>
+<p>Each choice below removes software from the intake list. Change one only if an acceptance test cannot pass without it.</p>
+<div class="scroll"><table>
+<thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Runtime</td><td><code>kwokctl</code> binary runtime on Linux</td><td>Runs the control plane as plain user processes. No container engine, no images, no registry.</td></tr>
+<tr><td>GPU model</td><td>Extended resources declared on Node status</td><td>The scheduler counts <code>nvidia.com/gpu</code> exactly as it does behind a device plugin. No GPU simulator component is needed.</td></tr>
+<tr><td>File formats</td><td>JSON for every manifest and generated file</td><td>kubectl and the Kubernetes config loaders accept JSON, and Python reads and writes it without a YAML library.</td></tr>
+<tr><td>Tooling language</td><td>Python 3.9+ standard library and bash</td><td>Already on the host. No <code>pip</code>, no <code>jq</code>, no Helm.</td></tr>
+<tr><td>Work durations</td><td>KWOK completes a pod after a delay read from a pod annotation</td><td>One changed lifecycle stage replaces a trace replay engine.</td></tr>
+<tr><td>Finite work</td><td>Plain pods that <code>loadgen.py</code> resubmits if they vanish</td><td>An interrupted pod requeues at once, as in a batch queue. A Kubernetes Job recreates failed pods after a backoff that starts at 10 seconds and is capped at six minutes of real time, which time compression would magnify.</td></tr>
+<tr><td>Scheduler variety</td><td>Profiles inside the one <code>kube-scheduler</code> binary</td><td>Bin-pack, spread and default behaviour without installing another scheduler.</td></tr>
+<tr><td>Metrics</td><td>Computed from a polled recording</td><td>No metrics database or dashboard to install. Output is JSON and CSV.</td></tr>
+<tr><td>Isolation</td><td>Loopback listeners, private kubeconfig, state under <code>run/</code></td><td>Nothing listens on the network and no existing cluster credentials are touched.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="bom">
+<h2>Bill of materials</h2>
+<p>The core is seven executables from three open source projects, all under the Apache 2.0 licence. If an approved <code>kubectl</code> or <code>oc</code> within one minor version of the simulated cluster is already on the host, reuse it and the count drops to six.</p>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>Artifact</th><th>Pinned version</th><th>Project</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>kwokctl</code></td><td>v0.8.0</td><td>KWOK (Kubernetes SIGs)</td><td>Creates, starts, stops and deletes the cluster</td></tr>
+<tr><td>2</td><td><code>kwok</code></td><td>v0.8.0</td><td>KWOK</td><td>Controller that keeps fake nodes alive and walks pods through their lifecycle</td></tr>
+<tr><td>3</td><td><code>kube-apiserver</code></td><td>v1.36.1</td><td>Kubernetes</td><td>API server</td></tr>
+<tr><td>4</td><td><code>kube-controller-manager</code></td><td>v1.36.1</td><td>Kubernetes</td><td>Deployments, quotas, taint eviction, service accounts</td></tr>
+<tr><td>5</td><td><code>kube-scheduler</code></td><td>v1.36.1</td><td>Kubernetes</td><td>The scheduler under test</td></tr>
+<tr><td>6</td><td><code>etcd</code></td><td>v3.6.10</td><td>etcd</td><td>API server storage</td></tr>
+<tr><td>7</td><td><code>kubectl</code></td><td>v1.36.1</td><td>Kubernetes</td><td>Client used by the tools</td></tr>
+</tbody></table></div>
+<p class="note">v1.36.1 and v3.6.10 are the defaults built into kwokctl v0.8.0. KWOK lists Kubernetes 1.17 to 1.36 as supported. To mirror production, use production's minor version at its newest patch for artifacts 3 to 5, and keep kubectl within one minor of it. The DRA variant needs 1.34 or newer.</p>
+<p><b>Already on the host, nothing to install:</b> Linux, bash, coreutils, tar and Python 3.9 or newer with its standard library.</p>
+<h3>Upstream locations</h3>
+<pre><button class="copy" type="button">Copy</button><code>https://github.com/kubernetes-sigs/kwok/releases/download/v0.8.0/kwokctl-linux-amd64
+https://github.com/kubernetes-sigs/kwok/releases/download/v0.8.0/kwok-linux-amd64
+https://dl.k8s.io/release/v1.36.1/bin/linux/amd64/kube-apiserver
+https://dl.k8s.io/release/v1.36.1/bin/linux/amd64/kube-controller-manager
+https://dl.k8s.io/release/v1.36.1/bin/linux/amd64/kube-scheduler
+https://dl.k8s.io/release/v1.36.1/bin/linux/amd64/kubectl
+https://github.com/etcd-io/etcd/releases/download/v3.6.10/etcd-v3.6.10-linux-amd64.tar.gz
+# Kubernetes also serves &lt;file&gt;.sha256, &lt;file&gt;.sig and &lt;file&gt;.cert beside each binary.
+# On arm64 hosts replace amd64 with arm64 throughout.</code></pre>
+<p>Publisher checks: Kubernetes publishes a <code>.sha256</code> file and a cosign signature beside each binary. etcd lists checksums on its release page. The KWOK installation guide documents no checksum step, so hash those two files at intake and pin the values. With all seven files staged locally and passed by path, kwokctl downloads nothing.</p>
+<h3>Deliberately not used</h3>
+<div class="scroll"><table>
+<thead><tr><th>Left out</th><th>What does the job instead</th></tr></thead>
+<tbody>
+<tr><td>Docker, Podman, kind</td><td>kwokctl binary runtime</td></tr>
+<tr><td>Helm, Kustomize</td><td>JSON manifests applied with kubectl</td></tr>
+<tr><td>A GPU simulator operator</td><td>Node objects that declare GPU counts and labels; ResourceSlices for the DRA variant</td></tr>
+<tr><td>A trace replay engine</td><td><code>record.py</code>, <code>mktrace.py</code> and <code>loadgen.py</code></td></tr>
+<tr><td>A load generator</td><td><code>loadgen.py</code> with a fixed seed</td></tr>
+<tr><td>Prometheus, Grafana</td><td><code>scorecard.py</code> output as JSON, plus <code>samples.csv</code> for any spreadsheet</td></tr>
+<tr><td>PyYAML, jq, any pip package</td><td>JSON and the standard library</td></tr>
+<tr><td>A second scheduler</td><td>kube-scheduler profiles; queueing schedulers wait for the container path</td></tr>
+</tbody></table></div>
+<h3>Optional, one more binary each</h3>
+<ul>
+<li><b>Prometheus v3.12.0.</b> kwokctl starts it when given <code>--prometheus-port</code> and a staged binary via <code>--prometheus-binary</code>. Add it only if someone needs PromQL over control plane metrics.</li>
+</ul>
+<h3>Three ways to obtain the binaries</h3>
+<ol>
+<li><b>Artifact repository proxy.</b> Request the seven URLs above through the internal repository. This is the default.</li>
+<li><b>Reuse what is approved.</b> Kubernetes server binaries, etcd and kubectl of a suitable version may already sit in the repository for existing clusters. Only the two KWOK files are then new.</li>
+<li><b>Build from source.</b> Where a Go toolchain and an internal module proxy are approved, <code>go install sigs.k8s.io/kwok/cmd/{kwok,kwokctl}@v0.8.0</code> builds the KWOK pair from reviewed source.</li>
+</ol>
+<h3>Intake record</h3>
+<p>Keep one entry per artifact in <code>intake/artifacts.json</code>. Run <code>kwokctl get artifacts --runtime binary</code> to print what a cluster would fetch.</p>
+<pre><button class="copy" type="button">Copy</button><code>{
+  "recorded": "2026-12-17",
+  "artifacts": [
+    {"name": "kwokctl", "version": "v0.8.0", "publisher": "Kubernetes SIGs (kubernetes-sigs/kwok)",
+     "licence": "Apache-2.0", "type": "executable, linux/amd64",
+     "source": "https://github.com/kubernetes-sigs/kwok/releases/download/v0.8.0/kwokctl-linux-amd64",
+     "sha256": "&lt;computed at intake&gt;", "privileges": "none", "network": "none when binaries are staged locally",
+     "purpose": "creates, starts and deletes the simulated control plane"}
+  ]
+}</code></pre>
+</section>
+
+<section id="host">
+<h2>Host and preflight</h2>
+<ul>
+<li><b>Operating system.</b> Linux on x86_64 or arm64. The binary runtime uses official Kubernetes server binaries, which exist only for Linux. On macOS, use a Linux virtual machine or server, or the container path.</li>
+<li><b>Size.</b> 4 CPUs, 8 GB of memory and 20 GB of disk is the starting size for fleets up to about 1,000 nodes. This is a planning estimate; AT-11 measures the real need.</li>
+<li><b>Ports.</b> Six loopback ports: 16443 API server, 12379 and 12380 etcd, 16257 controller manager, 16259 scheduler, 16247 KWOK controller.</li>
+<li><b>Network.</b> None at run time.</li>
+</ul>
+<pre><button class="copy" type="button">Copy</button><code>uname -sm                         # expect: Linux x86_64, or Linux aarch64
+[ "$(id -u)" -ne 0 ] &amp;&amp; echo "not root: ok"
+nproc; free -g | sed -n 2p; df -h . | sed -n 2p      # want 4+ CPUs, 8+ GB RAM, 20+ GB free disk
+command -v bash sha256sum tar &gt;/dev/null &amp;&amp; echo "shell tools: ok"
+python3 - &lt;&lt;'PY'
+import socket, sys
+assert sys.version_info &gt;= (3, 9), "Python 3.9 or newer is required"
+print("python", sys.version.split()[0])
+for port in (16443, 12379, 12380, 16257, 16259, 16247):
+    s = socket.socket()
+    try:
+        s.bind(("127.0.0.1", port))
+        print(f"port {port} free")
+    except OSError:
+        print(f"port {port} in use: STOP")
+    finally:
+        s.close()
+PY</code></pre>
+<p>Any line that says STOP ends the run. To move the ports, change them in <code>config/kwok.yaml</code> and set <code>SIM_API_PORT</code> to match.</p>
+</section>
+
+<section id="build">
+<h2>Build steps</h2>
+<h3>1. Create the repository</h3>
+<pre><code>gpusim/
+  bin/                     seven staged binaries (never committed)
+  config/kwok.yaml         kwokctl options and lifecycle stages
+  config/scheduler.json    kube-scheduler profiles
+  fleet/example-fleet.json fleet spec: pools, sizes, labels, taints
+  scenarios/baseline.json  workload mix, seed, speedup
+  tools/simenv.sh          environment, guarded kubectl, up/down, test helpers
+  tools/simlib.py          shared Python helpers
+  tools/fleetgen.py        fleet spec -&gt; Node objects
+  tools/loadgen.py         scenario or trace -&gt; paced pods and Deployments, with requeue
+  tools/record.py          polling recorder (simulator, or read-only on any cluster)
+  tools/mktrace.py         recording -&gt; replayable trace
+  tools/scorecard.py       recording -&gt; metrics
+  intake/                  artifact record and hashes
+  run/                     all runtime state and results (never committed)</code></pre>
+<p>Write every file from the <a href="#files">Files</a> section exactly as given. Add <code>bin/</code> and <code>run/</code> to <code>.gitignore</code>.</p>
+<h3>2. Stage and verify the binaries</h3>
+<pre><button class="copy" type="button">Copy</button><code>mkdir -p bin intake run
+# Put the files in bin/ through the approved channel. Then:
+cd bin
+[ -f etcd-v3.6.10-linux-amd64.tar.gz ] &amp;&amp; \
+  tar -xzf etcd-v3.6.10-linux-amd64.tar.gz --strip-components=1 etcd-v3.6.10-linux-amd64/etcd
+[ -f kwokctl-linux-amd64 ] &amp;&amp; mv kwokctl-linux-amd64 kwokctl
+[ -f kwok-linux-amd64 ] &amp;&amp; mv kwok-linux-amd64 kwok
+chmod 0750 kwokctl kwok kube-apiserver kube-controller-manager kube-scheduler etcd kubectl
+sha256sum kwokctl kwok kube-apiserver kube-controller-manager kube-scheduler etcd kubectl \
+  | tee ../intake/sha256.txt
+for f in kube-apiserver kube-controller-manager kube-scheduler kubectl; do
+  [ -f "$f.sha256" ] &amp;&amp; echo "$(cat "$f.sha256")  $f" | sha256sum --check
+done
+./kwokctl --version; ./kube-apiserver --version; ./etcd --version; ./kubectl version --client
+cd ..</code></pre>
+<p>Copy the hashes into <code>intake/artifacts.json</code>. A failed check is a stop condition.</p>
+<h3>3. Start the control plane</h3>
+<pre><button class="copy" type="button">Copy</button><code>. tools/simenv.sh
+sim_up
+k get --raw=/readyz; echo            # expect: ok
+kwokctl get clusters                 # expect: gpusim
+k get nodes                          # expect: No resources found
+ss -ltnp 2&gt;/dev/null | grep -E ':(16443|12379|12380|16257|16259|16247)\b'
+                                     # every listener must be on 127.0.0.1</code></pre>
+<p><code>sim_up</code> starts five user processes: etcd, kube-apiserver, kube-controller-manager, kube-scheduler and the KWOK controller. State, logs and a throwaway certificate authority land in <code>run/kwok/clusters/gpusim/</code>. Read a component log with <code>kwokctl logs kube-scheduler --name gpusim</code>.</p>
+<h3>4. Load the fleet</h3>
+<pre><button class="copy" type="button">Copy</button><code>python3 tools/fleetgen.py fleet/example-fleet.json --apply
+# {"nodes": 76, "gpus_by_pool": {"h100": 384, "b200": 128, "amd": 64, "burst": 0}, "gpus_total": 576, "dra": false}
+k wait --for=condition=Ready nodes --all --timeout=120s
+k get nodes -L sim/pool,nvidia.com/gpu.product | head
+k get nodes -o json | python3 -c '
+import json, sys
+total = {}
+for node in json.load(sys.stdin)["items"]:
+    for key, value in node["status"]["allocatable"].items():
+        if key.endswith("/gpu"):
+            total[key] = total.get(key, 0) + int(value)
+print(total)'                        # expect: {"nvidia.com/gpu": 512, "amd.com/gpu": 64}</code></pre>
+<h3>5. Smoke test</h3>
+<pre><button class="copy" type="button">Copy</button><code>sim_job smoke 2 1 20                 # one pod, two GPUs, completes after 20 seconds
+sleep 5; k get pods -n simtest -o wide               # smoke-0 Running on an h100-* or b200-* node
+k wait --for=jsonpath='{.status.phase}'=Succeeded pod/smoke-0 -n simtest --timeout=90s
+k get pod smoke-0 -n simtest -o jsonpath='{.status.startTime} {.status.containerStatuses[0].state.terminated.finishedAt}{"\n"}'
+                                     # the two timestamps are about 20 seconds apart
+k delete pod smoke-0 -n simtest</code></pre>
+<h3>6. Run a scenario and score it</h3>
+<pre><button class="copy" type="button">Copy</button><code>RUN="run/baseline-$(date +%Y%m%d-%H%M%S)"
+python3 tools/loadgen.py scenarios/baseline.json --out "$RUN" --dry-run   # plan and hash only
+python3 tools/record.py --out "$RUN" --interval 5 &amp;
+REC=$!
+python3 tools/loadgen.py scenarios/baseline.json --out "$RUN"   # returns when all finite work is done:
+                                                                # 24 simulated hours take about 24 minutes, plus drain
+kill -TERM "$REC"; wait "$REC"
+python3 tools/scorecard.py "$RUN" --speedup 60 --scenario scenarios/baseline.json</code></pre>
+<p><code>loadgen.py</code> returns when every finite pod has succeeded, or after <code>--drain-timeout</code>. Its summary line reports <code>requeued</code> and <code>unfinished</code>. The run directory then holds <code>submitted.jsonl</code> (what was asked for), <code>pods.jsonl</code> (what happened to each pod), <code>samples.csv</code> (GPU occupancy over time) and <code>scorecard.json</code>.</p>
+<h3>7. Reset and tear down</h3>
+<pre><button class="copy" type="button">Copy</button><code>sim_reset        # remove workloads, keep the fleet
+sim_down         # stop every process and delete the cluster state
+pgrep -u "$(id -u)" -fa 'kube-apiserver|kube-scheduler|kube-controller-manager|etcd|kwok' \
+  || echo "no simulator processes"
+rm -rf run/      # results included; copy scorecards out first</code></pre>
+</section>
+
+<section id="files">
+<h2>Files</h2>
+<p>Eleven files make up the simulator. Paths are relative to the repository root.</p>
+<details class="file"><summary>config/kwok.yaml<span>kwokctl options, then five lifecycle stages · 312 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code># gpusim tier 1: kwokctl options and lifecycle stages.
+# Stage documents below are KWOK v0.8.0 defaults (Apache-2.0, kubernetes-sigs/kwok,
+# kustomize/stage/...), unchanged except pod-complete. That stage now selects any pod
+# carrying the annotation pod-complete.stage.kwok.x-k8s.io/delay (upstream selects
+# pods owned by a Job) and waits for the duration the annotation gives, such as "90s".
+kind: KwokctlConfiguration
+apiVersion: config.kwok.x-k8s.io/v1alpha1
+options:
+  runtime: binary
+  bindAddress: 127.0.0.1
+  kubeApiserverPort: 16443
+  etcdPort: 12379
+  etcdPeerPort: 12380
+  kubeControllerManagerPort: 16257
+  kubeSchedulerPort: 16259
+  kwokControllerPort: 16247
+  quietPull: true
+---
+apiVersion: kwok.x-k8s.io/v1alpha1
+kind: Stage
+metadata:
+  name: node-initialize
+spec:
+  resourceRef:
+    apiGroup: v1
+    kind: Node
+  selector:
+    matchExpressions:
+    - key: '.status.conditions.[] | select( .type == "Ready" ) | .status'
+      operator: 'NotIn'
+      values:
+      - 'True'
+  next:
+    statusTemplate: |
+      {{ $now := Now }}
+      {{ $lastTransitionTime := or .metadata.creationTimestamp $now }}
+      conditions:
+      {{ range NodeConditions }}
+      - lastHeartbeatTime: {{ $now | Quote }}
+        lastTransitionTime: {{ $lastTransitionTime | Quote }}
+        message: {{ .message | Quote }}
+        reason: {{ .reason | Quote }}
+        status: {{ .status | Quote }}
+        type: {{ .type  | Quote}}
+      {{ end }}
+
+      {{ $hasInternalIP := false }}
+      {{ $hasHostname := false }}
+      {{ range .status.addresses }}
+        {{ if eq .type "InternalIP" }}
+          {{ $hasInternalIP = true }}
+        {{ end }}
+        {{ if eq .type "Hostname" }}
+          {{ $hasHostname = true }}
+        {{ end }}
+      {{ end }}
+      {{ if or (not $hasInternalIP) (not $hasHostname) }}
+      addresses:
+      {{ end }}
+      {{ if not $hasInternalIP }}
+      {{ with NodeIP }}
+      - address: {{ . | Quote }}
+        type: InternalIP
+      {{ end }}
+      {{ end }}
+      {{ if not $hasHostname }}
+      {{ with NodeName }}
+      - address: {{ . | Quote }}
+        type: Hostname
+      {{ end }}
+      {{ end }}
+
+      {{ with NodePort }}
+      daemonEndpoints:
+        kubeletEndpoint:
+          Port: {{ . }}
+      {{ end }}
+
+      allocatable:
+      {{ with .status.allocatable }}
+      {{ YAML . 1 }}
+      {{ else }}
+        cpu: 1k
+        memory: 1Ti
+        pods: 1M
+      {{ end }}
+      capacity:
+      {{ with .status.capacity }}
+      {{ YAML . 1 }}
+      {{ else }}
+        cpu: 1k
+        memory: 1Ti
+        pods: 1M
+      {{ end }}
+
+      {{ $nodeInfo := .status.nodeInfo }}
+      {{ $kwokVersion := printf "kwok-%s" Version }}
+      nodeInfo:
+        architecture: {{ or $nodeInfo.architecture "amd64" }}
+        bootID: {{ or $nodeInfo.bootID `""` }}
+        containerRuntimeVersion: {{ or $nodeInfo.containerRuntimeVersion $kwokVersion }}
+        kernelVersion: {{ or $nodeInfo.kernelVersion $kwokVersion }}
+        kubeProxyVersion: {{ or $nodeInfo.kubeProxyVersion $kwokVersion }}
+        kubeletVersion: {{ or $nodeInfo.kubeletVersion $kwokVersion }}
+        machineID: {{ or $nodeInfo.machineID `""` }}
+        operatingSystem: {{ or $nodeInfo.operatingSystem "linux" }}
+        osImage: {{ or $nodeInfo.osImage `""` }}
+        systemUUID: {{ or $nodeInfo.systemUUID `""` }}
+      phase: Running
+---
+apiVersion: kwok.x-k8s.io/v1alpha1
+kind: Stage
+metadata:
+  name: node-heartbeat-with-lease
+spec:
+  resourceRef:
+    apiGroup: v1
+    kind: Node
+  selector:
+    matchExpressions:
+    - key: '.status.phase'
+      operator: 'In'
+      values:
+      - 'Running'
+    - key: '.status.conditions.[] | select( .type == "Ready" ) | .status'
+      operator: 'In'
+      values:
+      - 'True'
+  delay:
+    durationMilliseconds: 600000
+    jitterDurationMilliseconds: 610000
+  next:
+    statusTemplate: |
+      {{ $now := Now }}
+      {{ $lastTransitionTime := or .metadata.creationTimestamp $now }}
+      conditions:
+      {{ range NodeConditions }}
+      - lastHeartbeatTime: {{ $now | Quote }}
+        lastTransitionTime: {{ $lastTransitionTime | Quote }}
+        message: {{ .message | Quote }}
+        reason: {{ .reason | Quote }}
+        status: {{ .status | Quote }}
+        type: {{ .type | Quote }}
+      {{ end }}
+
+      addresses:
+      {{ with .status.addresses }}
+      {{ YAML . 1 }}
+      {{ else }}
+      {{ with NodeIP }}
+      - address: {{ . | Quote }}
+        type: InternalIP
+      {{ end }}
+      {{ with NodeName }}
+      - address: {{ . | Quote }}
+        type: Hostname
+      {{ end }}
+      {{ end }}
+
+      {{ with NodePort }}
+      daemonEndpoints:
+        kubeletEndpoint:
+          Port: {{ . }}
+      {{ end }}
+---
+apiVersion: kwok.x-k8s.io/v1alpha1
+kind: Stage
+metadata:
+  name: pod-ready
+spec:
+  resourceRef:
+    apiGroup: v1
+    kind: Pod
+  selector:
+    matchExpressions:
+    - key: '.metadata.deletionTimestamp'
+      operator: 'DoesNotExist'
+    - key: '.status.phase'
+      operator: 'In'
+      values:
+      - 'Pending'
+    - key: '.status.conditions.[] | select( .type == "Ready" ) | .status'
+      operator: 'NotIn'
+      values:
+      - 'True'
+  next:
+    statusTemplate: |
+      {{ $now := Now }}
+
+      conditions:
+      - lastTransitionTime: {{ $now | Quote }}
+        status: "True"
+        type: Initialized
+      - lastTransitionTime: {{ $now | Quote }}
+        status: "True"
+        type: Ready
+      - lastTransitionTime: {{ $now | Quote }}
+        status: "True"
+        type: ContainersReady
+      {{ range .spec.readinessGates }}
+      - lastTransitionTime: {{ $now | Quote }}
+        status: "True"
+        type: {{ .conditionType | Quote }}
+      {{ end }}
+
+      containerStatuses:
+      {{ range .spec.containers }}
+      - image: {{ .image | Quote }}
+        name: {{ .name | Quote }}
+        ready: true
+        restartCount: 0
+        state:
+          running:
+            startedAt: {{ $now | Quote }}
+      {{ end }}
+
+      initContainerStatuses:
+      {{ range .spec.initContainers }}
+      - image: {{ .image | Quote }}
+        name: {{ .name | Quote }}
+        ready: true
+        restartCount: 0
+        {{ if eq .restartPolicy "Always" }}
+        started: true
+        state:
+          running:
+            startedAt: {{ $now | Quote }}
+        {{ else }}
+        state:
+          terminated:
+            exitCode: 0
+            finishedAt: {{ $now | Quote }}
+            reason: Completed
+            startedAt: {{ $now | Quote }}
+        {{ end }}
+      {{ end }}
+      {{ $hostIPs := NodeIPsWith .spec.nodeName }}
+      {{ with $hostIPs }}
+      hostIP: {{ index . 0 | Quote }}
+      hostIPs:
+      {{ range . }}
+      - ip: {{ . | Quote }}
+      {{ end }}
+      {{ end }}
+      {{ $podIPs := PodIPsWith .spec.nodeName ( or .spec.hostNetwork false ) ( or .metadata.uid "" ) ( or .metadata.name "" ) ( or .metadata.namespace "" ) }}
+      {{ with $podIPs }}
+      podIP: {{ index . 0 | Quote }}
+      podIPs:
+      {{ range . }}
+      - ip: {{ . | Quote }}
+      {{ end }}
+      {{ end }}
+      phase: Running
+      startTime: {{ $now | Quote }}
+---
+apiVersion: kwok.x-k8s.io/v1alpha1
+kind: Stage
+metadata:
+  name: pod-complete
+spec:
+  resourceRef:
+    apiGroup: v1
+    kind: Pod
+  selector:
+    matchExpressions:
+    - key: '.metadata.deletionTimestamp'
+      operator: 'DoesNotExist'
+    - key: '.status.phase'
+      operator: 'In'
+      values:
+      - 'Running'
+    - key: '.metadata.annotations["pod-complete.stage.kwok.x-k8s.io/delay"]'
+      operator: 'Exists'
+  delay:
+    durationMilliseconds: 1000
+    durationFrom:
+      expressionFrom: '.metadata.annotations["pod-complete.stage.kwok.x-k8s.io/delay"]'
+  next:
+    statusTemplate: |
+      {{ $now := Now }}
+      {{ $root := . }}
+      containerStatuses:
+      {{ range $index, $item := .spec.containers }}
+      {{ $origin := index $root.status.containerStatuses $index }}
+      - image: {{ $item.image | Quote }}
+        name: {{ $item.name | Quote }}
+        ready: false
+        restartCount: 0
+        started: false
+        state:
+          terminated:
+            exitCode: 0
+            finishedAt: {{ $now | Quote }}
+            reason: Completed
+            startedAt: {{ $now | Quote }}
+      {{ end }}
+      phase: Succeeded
+---
+apiVersion: kwok.x-k8s.io/v1alpha1
+kind: Stage
+metadata:
+  name: pod-delete
+spec:
+  resourceRef:
+    apiGroup: v1
+    kind: Pod
+  selector:
+    matchExpressions:
+    - key: '.metadata.deletionTimestamp'
+      operator: 'Exists'
+  next:
+    delete: true</code></pre></details>
+<details class="file" open><summary>config/scheduler.json<span>three scheduler profiles · 19 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>{
+  "apiVersion": "kubescheduler.config.k8s.io/v1",
+  "kind": "KubeSchedulerConfiguration",
+  "podInitialBackoffSeconds": 1,
+  "podMaxBackoffSeconds": 2,
+  "profiles": [
+    {"schedulerName": "default-scheduler"},
+    {"schedulerName": "gpu-binpack",
+     "pluginConfig": [{"name": "NodeResourcesFit", "args": {"scoringStrategy": {
+       "type": "MostAllocated",
+       "resources": [{"name": "nvidia.com/gpu", "weight": 10}, {"name": "amd.com/gpu", "weight": 10},
+                     {"name": "cpu", "weight": 1}, {"name": "memory", "weight": 1}]}}}]},
+    {"schedulerName": "gpu-spread",
+     "pluginConfig": [{"name": "NodeResourcesFit", "args": {"scoringStrategy": {
+       "type": "LeastAllocated",
+       "resources": [{"name": "nvidia.com/gpu", "weight": 10}, {"name": "amd.com/gpu", "weight": 10},
+                     {"name": "cpu", "weight": 1}, {"name": "memory", "weight": 1}]}}}]}
+  ]
+}</code></pre></details>
+<details class="file" open><summary>fleet/example-fleet.json<span>example fleet spec · 18 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>{
+  "name": "example-fleet",
+  "comment": "Illustrative values. Replace counts, sizes and labels with the real inventory.",
+  "defaults": {"cpu": "224", "memory": "2000Gi", "pods": "110"},
+  "pools": [
+    {"name": "h100", "count": 48, "racks": 6, "zone": "dc1",
+     "gpu": {"resource": "nvidia.com/gpu", "count": 8, "product": "NVIDIA-H100-80GB-HBM3", "memory_mib": 81559}},
+    {"name": "b200", "count": 16, "racks": 2, "zone": "dc1",
+     "gpu": {"resource": "nvidia.com/gpu", "count": 8, "product": "NVIDIA-B200", "memory_mib": 183359}},
+    {"name": "amd", "count": 8, "racks": 1, "zone": "dc2",
+     "gpu": {"resource": "amd.com/gpu", "count": 8, "product": "AMD-INSTINCT-MI300X", "memory_mib": 196608},
+     "taints": [{"key": "sim/pool", "value": "amd", "effect": "NoSchedule"}]},
+    {"name": "burst", "count": 0, "racks": 1, "zone": "cloud-a",
+     "gpu": {"resource": "nvidia.com/gpu", "count": 8, "product": "NVIDIA-H100-80GB-HBM3", "memory_mib": 81559},
+     "labels": {"sim/burst": "true"}},
+    {"name": "cpu", "count": 4, "racks": 1, "zone": "dc1", "cpu": "128", "memory": "512Gi"}
+  ]
+}</code></pre></details>
+<details class="file" open><summary>scenarios/baseline.json<span>example scenario · 25 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>{
+  "name": "baseline",
+  "comment": "Illustrative mix. Replace with rates and sizes measured from production.",
+  "seed": 42,
+  "sim_hours": 24,
+  "speedup": 60,
+  "scheduler": "default-scheduler",
+  "cpu_per_gpu": 8,
+  "memory_gi_per_gpu": 64,
+  "teams": {"alpha": 4, "bravo": 3, "charlie": 2, "delta": 1},
+  "priorities": {"prod-high": 100000, "standard": 1000, "preemptible": 10},
+  "quotas": {},
+  "classes": [
+    {"name": "inference", "kind": "Deployment", "count": 24, "priority": "prod-high",
+     "gpus": [1, 2, 4], "gpu_weights": [6, 3, 1], "replicas": [2, 6]},
+    {"name": "finetune", "kind": "Batch", "rate_per_hour": 6, "priority": "standard",
+     "gpus": [1, 2, 4, 8], "gpu_weights": [4, 3, 2, 1],
+     "duration_min": {"median": 90, "sigma": 0.8}},
+    {"name": "training", "kind": "Batch", "rate_per_hour": 0.5, "priority": "standard",
+     "gpus": [8], "pods": [2, 4, 8], "pod_weights": [5, 3, 1],
+     "duration_min": {"median": 480, "sigma": 0.6}},
+    {"name": "batch", "kind": "Batch", "rate_per_hour": 20, "priority": "preemptible",
+     "gpus": [1], "duration_min": {"median": 15, "sigma": 1.0}}
+  ]
+}</code></pre></details>
+<details class="file" open><summary>tools/simenv.sh<span>environment, guarded kubectl, helpers · 75 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>#!/usr/bin/env bash
+# gpusim environment. Source it from the repository root:  . tools/simenv.sh
+# Everything the simulator writes stays under $SIM_HOME/run. Nothing needs root.
+
+export SIM_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." &amp;&amp; pwd)"
+export SIM_NAME="${SIM_NAME:-gpusim}"
+export SIM_API_PORT="${SIM_API_PORT:-16443}"      # must match kubeApiserverPort in config/kwok.yaml
+export KWOK_WORKDIR="$SIM_HOME/run/kwok"          # kwokctl state, logs and PKI
+export KUBECONFIG="$SIM_HOME/run/kubeconfig"      # never ~/.kube/config
+export PATH="$SIM_HOME/bin:$PATH"
+export PYTHONPATH="$SIM_HOME/tools${PYTHONPATH:+:$PYTHONPATH}"
+
+# kubectl pinned to the simulator. Refuses to run against any other API server.
+k() {
+  local server
+  server="$(kubectl --kubeconfig "$KUBECONFIG" config view --minify \
+            -o jsonpath='{.clusters[0].cluster.server}' 2&gt;/dev/null)"
+  if [ "$server" != "https://127.0.0.1:${SIM_API_PORT}" ]; then
+    echo "refusing: API server is '${server}', expected https://127.0.0.1:${SIM_API_PORT}" &gt;&amp;2
+    return 1
+  fi
+  kubectl --kubeconfig "$KUBECONFIG" "$@"
+}
+
+sim_up() {
+  mkdir -p "$SIM_HOME/run"
+  kwokctl create cluster --name "$SIM_NAME" \
+    --config "$SIM_HOME/config/kwok.yaml" \
+    --kubeconfig "$KUBECONFIG" \
+    --kube-scheduler-config "$SIM_HOME/config/scheduler.json" \
+    --kube-apiserver-binary "$SIM_HOME/bin/kube-apiserver" \
+    --kube-controller-manager-binary "$SIM_HOME/bin/kube-controller-manager" \
+    --kube-scheduler-binary "$SIM_HOME/bin/kube-scheduler" \
+    --etcd-binary "$SIM_HOME/bin/etcd" \
+    --kwok-controller-binary "$SIM_HOME/bin/kwok" \
+    --wait 120s
+  chmod 600 "$KUBECONFIG"
+}
+
+sim_down() {
+  kwokctl delete cluster --name "$SIM_NAME" --kubeconfig "$KUBECONFIG"
+}
+
+sim_reset() {   # remove all simulated workloads, keep the fleet
+  k delete deployments --all --all-namespaces --wait=false
+  k delete pods --all --all-namespaces --wait=false
+}
+
+# sim_job NAME GPUS [PODS] [SECONDS] [SCHEDULER] [PRIORITYCLASS]
+# Create PODS test pods named NAME-0, NAME-1, ... in namespace "simtest".
+# Each asks for GPUS and completes after SECONDS.
+sim_job() {
+  k get namespace simtest &gt;/dev/null 2&gt;&amp;1 || k create namespace simtest
+  until k get serviceaccount default -n simtest &gt;/dev/null 2&gt;&amp;1; do sleep 1; done
+  python3 - "$1" "$2" "${3:-1}" "${4:-30}" "${5:-default-scheduler}" "${6:-}" &lt;&lt;'PY' | k create -f -
+import json, sys
+name, gpus, pods, seconds, scheduler, priority = sys.argv[1:7]
+spec = {"schedulerName": scheduler, "restartPolicy": "Never", "terminationGracePeriodSeconds": 0,
+        "containers": [{"name": "sim", "image": "sim.local/none",
+                        "resources": {"limits": {"nvidia.com/gpu": gpus}}}]}
+if priority:
+    spec["priorityClassName"] = priority
+items = [{"apiVersion": "v1", "kind": "Pod", "spec": spec,
+          "metadata": {"name": f"{name}-{i}", "namespace": "simtest", "labels": {"sim/name": name},
+                       "annotations": {"pod-complete.stage.kwok.x-k8s.io/delay": f"{seconds}s"}}}
+         for i in range(int(pods))]
+print(json.dumps({"apiVersion": "v1", "kind": "List", "items": items}))
+PY
+}
+
+# sim_nodes_used NAME: how many distinct nodes hold the test pods named NAME-*
+sim_nodes_used() {
+  k get pods -n simtest -l "sim/name=$1" \
+    -o jsonpath='{range .items[*]}{.spec.nodeName}{"\n"}{end}' | sort -u | grep -c .
+}</code></pre></details>
+<details class="file"><summary>tools/simlib.py<span>shared helpers · 63 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>"""Shared helpers for the gpusim tools. Python standard library only."""
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+
+SIM_API = "https://127.0.0.1:" + os.environ.get("SIM_API_PORT", "16443")
+DELAY_ANNOTATION = "pod-complete.stage.kwok.x-k8s.io/delay"
+_checked = False
+
+
+def kubectl(*args, stdin=None, check=True, allow_remote=False):
+    """Run kubectl with the kubeconfig named by $KUBECONFIG.
+
+    Unless allow_remote is set, refuse to run when that kubeconfig points
+    anywhere other than the simulator on loopback."""
+    global _checked
+    kubeconfig = os.environ.get("KUBECONFIG", "")
+    if not kubeconfig or os.pathsep in kubeconfig:
+        sys.exit("KUBECONFIG must name exactly one file (source tools/simenv.sh)")
+    base = ["kubectl", "--kubeconfig", kubeconfig]
+    if not allow_remote and not _checked:
+        server = subprocess.run(
+            base + ["config", "view", "--minify", "-o",
+                    "jsonpath={.clusters[0].cluster.server}"],
+            capture_output=True, text=True).stdout.strip()
+        if server != SIM_API:
+            sys.exit(f"refusing to run: server is {server!r}, expected {SIM_API!r}")
+        _checked = True
+    proc = subprocess.run(base + list(args), input=stdin,
+                          capture_output=True, text=True)
+    if check and proc.returncode != 0:
+        sys.exit(f"kubectl {' '.join(args)} failed: {proc.stderr.strip()}")
+    return proc.stdout
+
+
+def apply_objects(objects, verb="apply"):
+    """Send a list of Kubernetes objects to the API server as one JSON List."""
+    if objects:
+        doc = {"apiVersion": "v1", "kind": "List", "items": objects}
+        kubectl(verb, "-f", "-", stdin=json.dumps(doc))
+
+
+def parse_time(value):
+    """RFC 3339 timestamp from the API server -&gt; epoch seconds (or None)."""
+    if not value:
+        return None
+    return datetime.strptime(value[:19], "%Y-%m-%dT%H:%M:%S").replace(
+        tzinfo=timezone.utc).timestamp()
+
+
+def gpu_request(pod_spec):
+    """Return (resource_name, count) for the GPUs a pod spec requests."""
+    name, total = "", 0
+    for container in pod_spec.get("containers", []):
+        resources = container.get("resources", {})
+        merged = dict(resources.get("limits", {}))
+        merged.update(resources.get("requests", {}))
+        for key, value in merged.items():
+            if key.endswith("/gpu"):
+                name, total = key, total + int(value)
+    return name, total</code></pre></details>
+<details class="file"><summary>tools/fleetgen.py<span>fleet spec to Node objects · 103 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>#!/usr/bin/env python3
+"""fleetgen: turn a fleet spec (JSON) into Kubernetes Node objects.
+
+  fleetgen.py fleet/example-fleet.json --out run/nodes.json     # write only
+  fleetgen.py fleet/example-fleet.json --apply                  # create in the simulator
+  fleetgen.py fleet/example-fleet.json --dra --apply            # GPUs as DRA devices instead
+
+Python standard library only."""
+import argparse
+import json
+
+import simlib
+
+DRA_DRIVER = "gpu.sim.local"
+
+
+def build_node(pool, index, defaults, dra):
+    racks = max(1, int(pool.get("racks", 1)))
+    rack = f'{pool["name"]}-r{index % racks + 1:02d}'
+    name = f'{rack}-n{index + 1:04d}'
+    resources = {key: str(pool.get(key, defaults[key])) for key in ("cpu", "memory", "pods")}
+    labels = {
+        "kubernetes.io/arch": "amd64", "kubernetes.io/os": "linux",
+        "kubernetes.io/hostname": name, "kubernetes.io/role": "agent",
+        "node-role.kubernetes.io/agent": "", "type": "kwok",
+        "sim/pool": pool["name"], "sim/rack": rack,
+        "topology.kubernetes.io/zone": pool.get("zone", "zone-a"),
+        "node.kubernetes.io/instance-type": pool.get("instance_type", pool["name"]),
+    }
+    gpu = pool.get("gpu")
+    if gpu:
+        vendor = gpu["resource"].split("/")[0]
+        labels.update({
+            f"{vendor}/gpu.present": "true", f"{vendor}/gpu.count": str(gpu["count"]),
+            f"{vendor}/gpu.product": gpu["product"], f"{vendor}/gpu.memory": str(gpu["memory_mib"]),
+        })
+        if not dra:
+            resources[gpu["resource"]] = str(gpu["count"])
+    labels.update(pool.get("labels", {}))
+    node = {
+        "apiVersion": "v1", "kind": "Node",
+        "metadata": {"name": name, "labels": labels, "annotations": {
+            "kwok.x-k8s.io/node": "fake", "node.alpha.kubernetes.io/ttl": "0"}},
+        "spec": {"taints": pool["taints"]} if pool.get("taints") else {},
+        "status": {"allocatable": resources, "capacity": resources},
+    }
+    return node
+
+
+def build_slice(node, gpu):
+    """One DRA ResourceSlice per node, listing each GPU as a device."""
+    name = node["metadata"]["name"]
+    devices = [{"name": f"gpu-{i}", "attributes": {
+        "product": {"string": gpu["product"]}, "index": {"int": i}},
+        "capacity": {"memory": {"value": f'{gpu["memory_mib"]}Mi'}}}
+        for i in range(int(gpu["count"]))]
+    return {"apiVersion": "resource.k8s.io/v1", "kind": "ResourceSlice",
+            "metadata": {"name": f"{name}-gpu"},
+            "spec": {"driver": DRA_DRIVER, "nodeName": name, "devices": devices,
+                     "pool": {"name": name, "generation": 1, "resourceSliceCount": 1}}}
+
+
+def build(spec, dra=False):
+    nodes, extras, totals = [], [], {}
+    for pool in spec["pools"]:
+        gpu = pool.get("gpu")
+        for index in range(int(pool["count"])):
+            node = build_node(pool, index, spec["defaults"], dra)
+            nodes.append(node)
+            if gpu and dra:
+                extras.append(build_slice(node, gpu))
+        if gpu:
+            totals[pool["name"]] = int(pool["count"]) * int(gpu["count"])
+    if dra:
+        extras.insert(0, {"apiVersion": "resource.k8s.io/v1", "kind": "DeviceClass",
+                          "metadata": {"name": "gpu.sim"}, "spec": {"selectors": [
+                              {"cel": {"expression": f'device.driver == "{DRA_DRIVER}"'}}]}})
+    return nodes, extras, totals
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("spec")
+    parser.add_argument("--out")
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--dra", action="store_true")
+    args = parser.parse_args()
+    with open(args.spec) as handle:
+        spec = json.load(handle)
+    nodes, extras, totals = build(spec, args.dra)
+    if args.out:
+        with open(args.out, "w") as handle:
+            json.dump({"apiVersion": "v1", "kind": "List", "items": nodes + extras}, handle, indent=1)
+    if args.apply:
+        for start in range(0, len(nodes), 200):
+            simlib.apply_objects(nodes[start:start + 200])
+        simlib.apply_objects(extras)
+    print(json.dumps({"nodes": len(nodes), "gpus_by_pool": totals,
+                      "gpus_total": sum(totals.values()), "dra": args.dra}))
+
+
+if __name__ == "__main__":
+    main()</code></pre></details>
+<details class="file"><summary>tools/loadgen.py<span>workload generator, replayer and requeue loop · 218 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>#!/usr/bin/env python3
+"""loadgen: submit a synthetic or recorded workload to the simulator and tend it to completion.
+
+  loadgen.py scenarios/baseline.json --out run/baseline --dry-run   # plan only, no cluster
+  loadgen.py scenarios/baseline.json --out run/baseline             # submit and tend
+  loadgen.py scenarios/baseline.json --trace trace.jsonl --out run/replay
+
+Services become Deployments. Finite work becomes plain Pods that KWOK completes after
+the delay in their annotation. A pod that vanishes before finishing (preempted or
+evicted) is resubmitted at once, the way a batch queue requeues work.
+Times in a scenario are simulated time. Real time = simulated time / speedup.
+Python standard library only."""
+import argparse
+import hashlib
+import json
+import math
+import os
+import random
+import re
+import time
+
+import simlib
+
+ATTEMPT = re.compile(r"^(.*)-a(\d+)$")
+
+
+def pick(rng, values, weights=None):
+    return rng.choices(values, weights=weights)[0]
+
+
+def plan(scenario, rng):
+    """Expand a scenario into work items sorted by simulated arrival time."""
+    teams, weights = zip(*scenario["teams"].items())
+    horizon = scenario["sim_hours"] * 3600
+    items = []
+    for cls in scenario["classes"]:
+        base = {"class": cls["name"], "kind": cls["kind"], "priority": cls["priority"],
+                "gpu_resource": cls.get("gpu_resource", "nvidia.com/gpu"),
+                "node_selector": cls.get("node_selector", {}),
+                "tolerations": cls.get("tolerations", [])}
+        if cls["kind"] == "Deployment":
+            for _ in range(cls["count"]):
+                items.append(dict(base, t=0, team=pick(rng, teams, weights), duration_s=None,
+                                  gpus=pick(rng, cls["gpus"], cls.get("gpu_weights")),
+                                  pods=rng.randint(*cls.get("replicas", [1, 1]))))
+            continue
+        t = rng.expovariate(cls["rate_per_hour"] / 3600)
+        while t &lt; horizon:
+            minutes = rng.lognormvariate(math.log(cls["duration_min"]["median"]),
+                                         cls["duration_min"]["sigma"])
+            items.append(dict(base, t=round(t), team=pick(rng, teams, weights),
+                              duration_s=max(60, round(minutes * 60)),
+                              gpus=pick(rng, cls["gpus"], cls.get("gpu_weights")),
+                              pods=pick(rng, cls.get("pods", [1]), cls.get("pod_weights"))))
+            t += rng.expovariate(cls["rate_per_hour"] / 3600)
+    return sorted(items, key=lambda item: item["t"])
+
+
+def pod_template(item, scenario):
+    gpus = item["gpus"]
+    requests = {"cpu": str(max(1, scenario.get("cpu_per_gpu", 8) * gpus)),
+                "memory": f'{max(1, scenario.get("memory_gi_per_gpu", 64) * gpus)}Gi'}
+    if gpus:
+        requests[item["gpu_resource"]] = str(gpus)
+    finite = item["kind"] != "Deployment"
+    labels = {"sim/run": scenario["name"], "sim/class": item["class"],
+              "sim/team": item["team"], "sim/name": item["name"]}
+    annotations = {}
+    if finite:
+        real_seconds = max(1, round(item["duration_s"] / scenario["speedup"]))
+        annotations[simlib.DELAY_ANNOTATION] = f"{real_seconds}s"
+    spec = {"schedulerName": scenario.get("scheduler", "default-scheduler"),
+            "priorityClassName": item["priority"],
+            "restartPolicy": "Never" if finite else "Always",
+            "terminationGracePeriodSeconds": 0,
+            "containers": [{"name": "sim", "image": "sim.local/none",
+                            "resources": {"requests": requests, "limits": requests}}]}
+    if item["node_selector"]:
+        spec["nodeSelector"] = item["node_selector"]
+    if item["tolerations"]:
+        spec["tolerations"] = item["tolerations"]
+    return {"metadata": {"labels": labels, "annotations": annotations}, "spec": spec}
+
+
+def pod(item, logical, attempt, scenario):
+    """One finite pod. `logical` names the unit of work; the attempt number makes the name unique."""
+    obj = dict(pod_template(item, scenario), apiVersion="v1", kind="Pod")
+    obj["metadata"] = dict(obj["metadata"], name=f"{logical}-a{attempt}",
+                           namespace=f'team-{item["team"]}')
+    return obj
+
+
+def deployment(item, scenario):
+    template = pod_template(item, scenario)
+    return {"apiVersion": "apps/v1", "kind": "Deployment",
+            "metadata": {"name": item["name"], "namespace": f'team-{item["team"]}',
+                         "labels": template["metadata"]["labels"]},
+            "spec": {"replicas": item["pods"], "template": template,
+                     "selector": {"matchLabels": {"sim/name": item["name"]}}}}
+
+
+def setup_objects(scenario, teams):
+    objects = [{"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": f"team-{team}"}}
+               for team in sorted(teams)]
+    for name, value in scenario["priorities"].items():
+        objects.append({"apiVersion": "scheduling.k8s.io/v1", "kind": "PriorityClass",
+                        "metadata": {"name": name}, "value": value})
+    for team, hard in scenario.get("quotas", {}).items():
+        objects.append({"apiVersion": "v1", "kind": "ResourceQuota",
+                        "metadata": {"name": "gpu", "namespace": f"team-{team}"},
+                        "spec": {"hard": hard}})
+    return objects
+
+
+def create(objects):
+    for start in range(0, len(objects), 200):
+        simlib.apply_objects(objects[start:start + 200], verb="create")
+
+
+def run(scenario, items, tend_interval, drain_timeout):
+    """Submit items on schedule, requeue vanished pods, return when all finite pods succeeded."""
+    teams = {item["team"] for item in items}
+    simlib.apply_objects(setup_objects(scenario, teams))
+    for team in sorted(teams):      # pods are rejected until the namespace has its default ServiceAccount
+        for _ in range(60):
+            if simlib.kubectl("get", "serviceaccount", "default", "-n", f"team-{team}",
+                              "-o", "name", check=False).strip():
+                break
+            time.sleep(0.5)
+    started, cursor, last_check, submitted_at = time.time(), 0, 0.0, None
+    work, attempts, done, requeued = {}, {}, set(), 0
+    while True:
+        due = (time.time() - started) * scenario["speedup"]
+        batch = []
+        while cursor &lt; len(items) and items[cursor]["t"] &lt;= due:
+            item = items[cursor]
+            cursor += 1
+            if item["kind"] == "Deployment":
+                batch.append(deployment(item, scenario))
+                continue
+            for index in range(item["pods"]):
+                logical = f'{item["name"]}-{index}'
+                work[logical], attempts[logical] = item, 0
+                batch.append(pod(item, logical, 0, scenario))
+        create(batch)
+        if cursor &gt;= len(items) and submitted_at is None:
+            submitted_at = time.time()
+        if time.time() - last_check &gt;= tend_interval:
+            last_check = time.time()
+            listing = simlib.kubectl(
+                "get", "pods", "-A", "-l", f'sim/run={scenario["name"]}', "--no-headers",
+                "-o", "custom-columns=NAME:.metadata.name,PHASE:.status.phase")
+            phases = {}
+            for line in listing.splitlines():
+                parts = line.split()
+                match = ATTEMPT.match(parts[0]) if len(parts) == 2 else None
+                if match:
+                    phases[match.group(1)] = parts[1]
+            redo = []
+            for logical, item in work.items():
+                if logical in done:
+                    continue
+                if phases.get(logical) == "Succeeded":
+                    done.add(logical)
+                elif logical not in phases:
+                    attempts[logical] += 1
+                    requeued += 1
+                    redo.append(pod(item, logical, attempts[logical], scenario))
+            create(redo)
+        finished = cursor &gt;= len(items) and len(done) == len(work)
+        timed_out = submitted_at is not None and time.time() - submitted_at &gt; drain_timeout
+        if finished or timed_out:
+            return {"real_seconds": round(time.time() - started), "pods": len(work),
+                    "requeued": requeued, "unfinished": len(work) - len(done)}
+        time.sleep(0.5)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("scenario")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--trace", help="JSONL work items to replay instead of generating")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--tend-interval", type=float, default=2, help="real seconds between requeue checks")
+    parser.add_argument("--drain-timeout", type=float, default=3600,
+                        help="real seconds to wait after the last submission")
+    args = parser.parse_args()
+    with open(args.scenario) as handle:
+        scenario = json.load(handle)
+    if args.trace:
+        with open(args.trace) as handle:
+            items = sorted((json.loads(line) for line in handle if line.strip()),
+                           key=lambda item: item["t"])
+        for item in items:
+            item.setdefault("kind", "Batch")
+            item.setdefault("pods", 1)
+            item.setdefault("gpu_resource", "nvidia.com/gpu")
+            item.setdefault("node_selector", {})
+            item.setdefault("tolerations", [])
+    else:
+        items = plan(scenario, random.Random(scenario["seed"]))
+    for seq, item in enumerate(items):
+        item["name"] = f'{item["class"]}-{seq:05d}'
+    os.makedirs(args.out, exist_ok=True)
+    text = "".join(json.dumps(item, sort_keys=True) + "\n" for item in items)
+    with open(os.path.join(args.out, "submitted.jsonl"), "w") as handle:
+        handle.write(text)
+    summary = {"scenario": scenario["name"], "items": len(items),
+               "gpu_hours_requested": round(sum(
+                   i["gpus"] * i["pods"] * i["duration_s"] for i in items if i["duration_s"]) / 3600),
+               "plan_sha256": hashlib.sha256(text.encode()).hexdigest()}
+    if not args.dry_run:
+        summary.update(run(scenario, items, args.tend_interval, args.drain_timeout))
+    print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    main()</code></pre></details>
+<details class="file"><summary>tools/record.py<span>polling recorder · 133 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>#!/usr/bin/env python3
+"""record: poll a cluster, keep one row per pod and a time series of GPU occupancy.
+
+  record.py --out run/baseline                 # simulator; stop with Ctrl-C or SIGTERM
+  record.py --out run/prod --allow-remote --anonymize SALT --interval 60
+                                               # read-only recording of any cluster
+
+It only ever runs `kubectl get`. The "job" column groups pods of one unit of work: the
+owning Job on a real cluster, or the loadgen work item in the simulator. Python standard library only."""
+import argparse
+import csv
+import hashlib
+import json
+import os
+import signal
+import time
+
+import simlib
+
+SAMPLE_FIELDS = ["t", "nodes", "gpus_total", "gpus_allocated", "gpus_free", "pods_pending",
+                 "gpus_pending", "largest_free", "frag_blocked_pods"]
+
+
+def snapshot(allow_remote):
+    nodes = json.loads(simlib.kubectl("get", "nodes", "-o", "json", allow_remote=allow_remote))
+    pods = json.loads(simlib.kubectl("get", "pods", "-A", "-o", "json", allow_remote=allow_remote))
+    return nodes["items"], pods["items"]
+
+
+def node_gpus(node):
+    """Return (resource, allocatable) if the node is schedulable and has GPUs."""
+    ready = any(c["type"] == "Ready" and c["status"] == "True"
+                for c in node.get("status", {}).get("conditions", []))
+    blocked = node.get("spec", {}).get("unschedulable") or any(
+        t.get("effect") == "NoExecute" for t in node.get("spec", {}).get("taints", []))
+    for key, value in node.get("status", {}).get("allocatable", {}).items():
+        if key.endswith("/gpu"):
+            return key, int(value) if ready and not blocked else 0
+    return "", 0
+
+
+def pod_row(pod):
+    meta, spec, status = pod["metadata"], pod["spec"], pod.get("status", {})
+    resource, gpus = simlib.gpu_request(spec)
+    labels = meta.get("labels", {})
+    owners = [o["name"] for o in meta.get("ownerReferences", []) if o["kind"] == "Job"]
+    if not owners and simlib.DELAY_ANNOTATION in meta.get("annotations", {}):
+        owners = [labels.get("sim/name", meta["name"])]      # finite pod submitted by loadgen
+    scheduled = next((c.get("lastTransitionTime") for c in status.get("conditions", [])
+                      if c["type"] == "PodScheduled" and c["status"] == "True"), None)
+    finished = max((s["state"]["terminated"].get("finishedAt", "")
+                    for s in status.get("containerStatuses", [])
+                    if "terminated" in s.get("state", {})), default="") or None
+    return {"uid": meta["uid"], "namespace": meta["namespace"], "name": meta["name"],
+            "job": owners[0] if owners else "", "team": labels.get("sim/team", meta["namespace"]),
+            "class": labels.get("sim/class", ""), "priority": spec.get("priority", 0),
+            "gpus": gpus, "gpu_resource": resource, "node": spec.get("nodeName", ""),
+            "created": simlib.parse_time(meta["creationTimestamp"]),
+            "scheduled": simlib.parse_time(scheduled), "started": simlib.parse_time(status.get("startTime")),
+            "finished": simlib.parse_time(finished) if status.get("phase") in ("Succeeded", "Failed") else None,
+            "phase": status.get("phase", ""), "gone": None}
+
+
+def sample(now, nodes, rows):
+    capacity = {n["metadata"]["name"]: node_gpus(n) for n in nodes}
+    used = {}
+    for row in rows:
+        if row["node"] and row["phase"] in ("Pending", "Running"):
+            used[row["node"]] = used.get(row["node"], 0) + row["gpus"]
+    free = {}
+    for name, (resource, total) in capacity.items():
+        if total:
+            free.setdefault(resource, []).append(max(0, total - used.get(name, 0)))
+    pending = [r for r in rows if r["phase"] == "Pending" and not r["node"] and r["gpus"]]
+    blocked = sum(1 for r in pending
+                  if sum(free.get(r["gpu_resource"], [])) &gt;= r["gpus"]
+                  &gt; max(free.get(r["gpu_resource"], [0])))
+    total = sum(t for _, t in capacity.values())
+    allocated = sum(min(used.get(name, 0), t) for name, (_, t) in capacity.items())
+    return {"t": round(now), "nodes": len(nodes), "gpus_total": total, "gpus_allocated": allocated,
+            "gpus_free": total - allocated, "pods_pending": len(pending),
+            "gpus_pending": sum(r["gpus"] for r in pending),
+            "largest_free": max((max(v) for v in free.values()), default=0),
+            "frag_blocked_pods": blocked}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--interval", type=float, default=5)
+    parser.add_argument("--duration", type=float, default=0, help="stop after this many seconds")
+    parser.add_argument("--allow-remote", action="store_true")
+    parser.add_argument("--anonymize", metavar="SALT", help="hash names with this salt")
+    args = parser.parse_args()
+    stop = {"now": False}
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: stop.update(now=True))
+    os.makedirs(args.out, exist_ok=True)
+    table, samples, started = {}, [], time.time()
+    while not stop["now"]:
+        now = time.time()
+        nodes, pods = snapshot(args.allow_remote)
+        rows = [pod_row(p) for p in pods]
+        seen = {row["uid"] for row in rows}
+        for uid, old in table.items():
+            if uid not in seen and old["gone"] is None:
+                old["gone"] = round(now)
+        for row in rows:
+            table[row["uid"]] = row
+        samples.append(sample(now, nodes, rows))
+        if args.duration and now - started &gt;= args.duration:
+            break
+        deadline = now + args.interval
+        while time.time() &lt; deadline and not stop["now"]:
+            time.sleep(0.2)
+    if args.anonymize:
+        def mask(value):
+            return hashlib.sha256((args.anonymize + value).encode()).hexdigest()[:10] if value else ""
+        for row in table.values():
+            for key in ("namespace", "name", "job", "team", "node"):
+                row[key] = mask(row[key])
+    with open(os.path.join(args.out, "pods.jsonl"), "w") as handle:
+        for row in sorted(table.values(), key=lambda r: (r["created"] or 0, r["uid"])):
+            handle.write(json.dumps(row, sort_keys=True) + "\n")
+    with open(os.path.join(args.out, "samples.csv"), "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=SAMPLE_FIELDS)
+        writer.writeheader()
+        writer.writerows(samples)
+    print(json.dumps({"pods": len(table), "samples": len(samples), "out": args.out}))
+
+
+if __name__ == "__main__":
+    main()</code></pre></details>
+<details class="file"><summary>tools/mktrace.py<span>recording to trace · 56 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>#!/usr/bin/env python3
+"""mktrace: turn a recording (pods.jsonl from record.py) into a trace that loadgen can replay.
+
+  mktrace.py run/prod --scenario scenarios/baseline.json &gt; run/prod/trace.jsonl
+  mktrace.py run/baseline --scenario scenarios/baseline.json --speedup 60 &gt; trace.jsonl
+
+Use --speedup only when the recording came from a compressed simulator run, so
+that the trace is written in simulated time. A production recording needs none.
+
+Pods that share a "job" value become one work item. Every other GPU pod becomes a
+one-replica Deployment. Pods still running when the recording stopped keep the
+duration seen so far and are marked "censored". Python standard library only."""
+import argparse
+import json
+import os
+import re
+import statistics
+import sys
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("run_dir")
+    parser.add_argument("--scenario", required=True, help="supplies the priority class names")
+    parser.add_argument("--speedup", type=float, default=1, help="speedup of the recorded run")
+    args = parser.parse_args()
+    with open(args.scenario) as handle:
+        priorities = json.load(handle)["priorities"]
+    with open(os.path.join(args.run_dir, "pods.jsonl")) as handle:
+        pods = [p for p in map(json.loads, filter(str.strip, handle)) if p["gpus"]]
+    if not pods:
+        sys.exit("no GPU pods in recording")
+    start = min(p["created"] for p in pods)
+    end = max(p["finished"] or p["gone"] or p["created"] for p in pods)
+    groups = {}
+    for pod in pods:
+        key = (pod["namespace"], pod["job"]) if pod["job"] else (pod["namespace"], pod["uid"])
+        groups.setdefault(key, []).append(pod)
+    for members in sorted(groups.values(), key=lambda g: min(p["created"] for p in g)):
+        first = members[0]
+        runs = [(p["finished"] or p["gone"] or end) - p["started"] for p in members if p["started"]]
+        item = {"t": round((min(p["created"] for p in members) - start) * args.speedup), "team": first["team"],
+                "class": first["class"] or ("job" if first["job"] else "service"),
+                "kind": "Batch" if first["job"] else "Deployment", "gpus": first["gpus"],
+                "gpu_resource": first["gpu_resource"],
+                "pods": len({re.sub(r"-a\d+$", "", p["name"]) for p in members}),
+                "priority": min(priorities, key=lambda name: abs(priorities[name] - first["priority"])),
+                "duration_s": max(60, round(statistics.median(runs) * args.speedup)) if first["job"] and runs else None,
+                "censored": any(not p["finished"] for p in members) if first["job"] else False}
+        if item["kind"] == "Batch" and item["duration_s"] is None:
+            item["duration_s"], item["censored"] = 3600, True   # never started while recording
+        print(json.dumps(item, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()</code></pre></details>
+<details class="file"><summary>tools/scorecard.py<span>recording to metrics · 85 lines</span></summary>
+<pre><button class="copy" type="button">Copy</button><code>#!/usr/bin/env python3
+"""scorecard: turn a recorded run into comparable metrics.
+
+  scorecard.py run/baseline --speedup 60 --scenario scenarios/baseline.json
+
+Reads pods.jsonl and samples.csv written by record.py; writes scorecard.json.
+Durations are reported in simulated time (real time x speedup).
+Python standard library only."""
+import argparse
+import csv
+import json
+import math
+import os
+
+
+def percentile(values, q):
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[min(len(ordered) - 1, max(0, math.ceil(q * len(ordered)) - 1))]
+
+
+def wait_stats(rows, speedup):
+    waits = [(r["scheduled"] - r["created"]) * speedup / 60 for r in rows if r["scheduled"]]
+    return {"pods": len(rows), "never_scheduled": sum(1 for r in rows if not r["scheduled"]),
+            "wait_min_p50": percentile(waits, 0.50), "wait_min_p95": percentile(waits, 0.95),
+            "wait_min_max": max(waits, default=None)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("run_dir")
+    parser.add_argument("--speedup", type=float, default=1)
+    parser.add_argument("--scenario", help="scenario JSON, to compare team shares with weights")
+    args = parser.parse_args()
+    with open(os.path.join(args.run_dir, "pods.jsonl")) as handle:
+        pods = [json.loads(line) for line in handle if line.strip()]
+    with open(os.path.join(args.run_dir, "samples.csv")) as handle:
+        samples = [{k: float(v) for k, v in row.items()} for row in csv.DictReader(handle)]
+    gpu_pods = [p for p in pods if p["gpus"]]
+    end = samples[-1]["t"]
+    window_h = (end - samples[0]["t"]) * args.speedup / 3600
+
+    def gpu_hours(rows):
+        return sum(r["gpus"] * (min(r["finished"] or r["gone"] or end, end) - r["scheduled"])
+                   for r in rows if r["scheduled"]) * args.speedup / 3600
+
+    mean = lambda key: sum(s[key] for s in samples) / len(samples)
+    blocked = [s for s in samples if s["frag_blocked_pods"] &gt; 0]
+    interrupted = [p for p in gpu_pods if p["job"] and p["gone"] and not p["finished"] and p["gone"] &lt; end]
+    card = {
+        "run": os.path.basename(os.path.normpath(args.run_dir)), "speedup": args.speedup,
+        "window_sim_hours": round(window_h, 2), "gpus_total_mean": round(mean("gpus_total"), 1),
+        "utilization": round(mean("gpus_allocated") / max(1, mean("gpus_total")), 4),
+        "gpu_hours_delivered": round(gpu_hours(gpu_pods), 1),
+        "queueing": wait_stats(gpu_pods, args.speedup),
+        "pending_gpus_mean": round(mean("gpus_pending"), 1),
+        "pending_gpus_max": max(s["gpus_pending"] for s in samples),
+        "fragmentation": {"share_of_time_blocked": round(len(blocked) / len(samples), 4),
+                          "free_gpus_while_blocked_mean": round(
+                              sum(s["gpus_free"] for s in blocked) / len(blocked), 1) if blocked else 0},
+        "disruption": {"pods_interrupted": len(interrupted),
+                       "per_1000_pods": round(1000 * len(interrupted) / max(1, len(gpu_pods)), 1)},
+        "by_class": {}, "by_team": {},
+    }
+    for key, bucket in (("class", "by_class"), ("team", "by_team")):
+        for value in sorted({p[key] for p in gpu_pods}):
+            rows = [p for p in gpu_pods if p[key] == value]
+            card[bucket][value] = dict(wait_stats(rows, args.speedup),
+                                       gpu_hours=round(gpu_hours(rows), 1))
+    if args.scenario:
+        with open(args.scenario) as handle:
+            weights = json.load(handle)["teams"]
+        total_w, total_h = sum(weights.values()), sum(t["gpu_hours"] for t in card["by_team"].values())
+        for team, stats in card["by_team"].items():
+            if team in weights and total_h:
+                stats["share_delivered"] = round(stats["gpu_hours"] / total_h, 3)
+                stats["share_weight"] = round(weights[team] / total_w, 3)
+    with open(os.path.join(args.run_dir, "scorecard.json"), "w") as handle:
+        json.dump(card, handle, indent=1)
+    print(json.dumps(card, indent=1))
+
+
+if __name__ == "__main__":
+    main()</code></pre></details>
+<h3>The fleet spec</h3>
+<p>A pool is a group of identical nodes. <code>count</code> nodes are spread across <code>racks</code> and named <code>&lt;pool&gt;-r&lt;rack&gt;-n&lt;index&gt;</code>. A <code>gpu</code> block sets the resource name, the count per node, and product labels. <code>taints</code> and extra <code>labels</code> pass through unchanged. The values in the example are illustrative. Replace them with the real inventory, and copy label keys and values from real nodes so that selectors used by real workloads keep working.</p>
+<h3>The scenario</h3>
+<p>A scenario names teams with weights, priority classes, and workload classes. A <code>Deployment</code> class starts <code>count</code> long-running services at time zero. A <code>Batch</code> class arrives as a Poisson process at <code>rate_per_hour</code>, with a lognormal duration and weighted choices of GPUs per pod and pods per work item. Each batch pod is named <code>&lt;class&gt;-&lt;sequence&gt;-&lt;index&gt;-a&lt;attempt&gt;</code>. The same <code>seed</code> always yields the same plan; <code>loadgen.py</code> prints its SHA-256.</p>
+</section>
+
+<section id="variety">
+<h2>Variety without new software</h2>
+<p>Every row below is a configuration change to the same seven binaries.</p>
+<div class="scroll"><table>
+<thead><tr><th>What varies</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>Kubernetes version</td><td>Swap artifacts 3 to 5 for another supported release and recreate the cluster</td></tr>
+<tr><td>Placement policy</td><td>Set <code>scheduler</code> in the scenario to <code>default-scheduler</code>, <code>gpu-binpack</code> or <code>gpu-spread</code>; add profiles in <code>config/scheduler.json</code></td></tr>
+<tr><td>Priority and preemption</td><td>Edit <code>priorities</code> and each class's <code>priority</code></td></tr>
+<tr><td>Team quotas</td><td>Fill <code>quotas</code>, for example <code>{"alpha": {"requests.nvidia.com/gpu": "128"}}</code></td></tr>
+<tr><td>Pool isolation</td><td>Taints in the fleet spec; <code>tolerations</code> and <code>node_selector</code> on a class</td></tr>
+<tr><td>Fleet shape</td><td>Pool counts, racks and zones; set the <code>burst</code> pool above zero for cloud capacity</td></tr>
+<tr><td>GPU vendor and model</td><td><code>gpu.resource</code> and <code>gpu.product</code> per pool; <code>gpu_resource</code> per class</td></tr>
+<tr><td>Resource model</td><td><code>fleetgen.py --dra</code> publishes GPUs as DRA devices instead of extended resources</td></tr>
+<tr><td>Demand</td><td>Class rates, sizes, durations and seed; or a recorded trace</td></tr>
+<tr><td>Failures</td><td>Taints, cordons, node deletion and capacity patches during a run</td></tr>
+<tr><td>Clock</td><td><code>speedup</code>: simulated seconds per real second</td></tr>
+</tbody></table></div>
+<h3>DRA variant</h3>
+<p>The scheduler allocates DRA devices from ResourceSlice objects, and nothing in tier 1 needs a real driver to publish them. <code>fleetgen.py --dra</code> writes one slice per node and a <code>gpu.sim</code> DeviceClass. Workloads then claim devices instead of requesting an extended resource. <code>loadgen.py</code> does not emit claims yet; extending <code>manifest()</code> is a follow-up task.</p>
+<pre><button class="copy" type="button">Copy</button><code>python3 tools/fleetgen.py fleet/example-fleet.json --dra --apply   # on an empty cluster
+k get deviceclasses,resourceslices | head
+k create namespace simtest
+k apply -f - &lt;&lt;'JSON'
+{"apiVersion": "v1", "kind": "List", "items": [
+ {"apiVersion": "resource.k8s.io/v1", "kind": "ResourceClaimTemplate",
+  "metadata": {"name": "four-gpus", "namespace": "simtest"},
+  "spec": {"spec": {"devices": {"requests": [
+    {"name": "gpu", "exactly": {"deviceClassName": "gpu.sim", "allocationMode": "ExactCount", "count": 4}}]}}}},
+ {"apiVersion": "v1", "kind": "Pod",
+  "metadata": {"name": "dra-smoke", "namespace": "simtest",
+               "annotations": {"pod-complete.stage.kwok.x-k8s.io/delay": "20s"}},
+  "spec": {"restartPolicy": "Never", "terminationGracePeriodSeconds": 0,
+           "resourceClaims": [{"name": "gpu", "resourceClaimTemplateName": "four-gpus"}],
+           "containers": [{"name": "sim", "image": "sim.local/none",
+                           "resources": {"claims": [{"name": "gpu"}]}}]}}]}
+JSON
+k get resourceclaims -n simtest      # expect: allocated,reserved
+k get pod dra-smoke -n simtest -o wide</code></pre>
+</section>
+
+<section id="workload">
+<h2>Workload, time and their limits</h2>
+<ul>
+<li><b>Compression.</b> Real time is simulated time divided by <code>speedup</code>. At 60, a simulated day takes 24 minutes and a 90-minute job runs for 90 seconds.</li>
+<li><b>Resolution.</b> API timestamps have one-second resolution, so a measurement is good to <code>speedup</code> simulated seconds. Keep <code>speedup</code> at 60 or below for decisions, and confirm a result at 10 before relying on it.</li>
+<li><b>Scheduler backoff.</b> <code>config/scheduler.json</code> caps pod backoff at 2 seconds so that retry delays do not grow when time is compressed.</li>
+<li><b>Requeue.</b> <code>loadgen.py</code> checks every 2 seconds and resubmits any batch pod that vanished before finishing. The new attempt runs the full duration again. There is no checkpointing.</li>
+<li><b>Multi-pod work.</b> Pods of one work item are placed one by one, and only the interrupted pod is resubmitted. An item can hold some GPUs while waiting for the rest. All-or-nothing placement needs the container path.</li>
+<li><b>CPU and memory.</b> Each pod also requests <code>cpu_per_gpu</code> and <code>memory_gi_per_gpu</code>, so CPU-bound packing limits show up.</li>
+</ul>
+<h3>Recording and replaying production demand</h3>
+<p><code>record.py</code> works on any cluster because it only lists pods and nodes. One recording format serves both the simulator and production, so the same scorecard applies to each and the two can be compared directly.</p>
+<pre><button class="copy" type="button">Copy</button><code># Read-only. Needs list access to pods and nodes. Run only when the operator asks for it.
+export KUBECONFIG=/path/to/read-only-kubeconfig
+python3 tools/record.py --out run/prod --allow-remote --anonymize "$SALT" --interval 60 --duration 604800
+. tools/simenv.sh                                   # back to the simulator
+python3 tools/mktrace.py run/prod --scenario scenarios/baseline.json &gt; run/prod/trace.jsonl
+python3 tools/loadgen.py scenarios/baseline.json --trace run/prod/trace.jsonl --out run/replay-1</code></pre>
+<p>Keep the salt outside the repository. A recording holds namespace, pod and node names only as salted hashes, plus sizes, priorities and timestamps.</p>
+</section>
+
+<section id="metrics">
+<h2>Metrics</h2>
+<div class="scroll"><table>
+<thead><tr><th>Scorecard field</th><th>Definition</th></tr></thead>
+<tbody>
+<tr><td><code>utilization</code></td><td>Mean allocated GPUs divided by mean schedulable GPUs, over the recording</td></tr>
+<tr><td><code>gpu_hours_delivered</code></td><td>Sum over pods of GPUs times time from scheduled to finished, in simulated hours</td></tr>
+<tr><td><code>queueing.wait_min_p50</code>, <code>p95</code>, <code>max</code></td><td>Time from pod creation to scheduling, in simulated minutes</td></tr>
+<tr><td><code>queueing.never_scheduled</code></td><td>GPU pods that had no node when the recording stopped</td></tr>
+<tr><td><code>pending_gpus_mean</code>, <code>max</code></td><td>GPUs requested by pods waiting for a node</td></tr>
+<tr><td><code>fragmentation.share_of_time_blocked</code></td><td>Share of samples in which some pending pod would fit in the fleet's total free GPUs but on no single node</td></tr>
+<tr><td><code>fragmentation.free_gpus_while_blocked_mean</code></td><td>Free GPUs during those samples: capacity stranded by fragmentation</td></tr>
+<tr><td><code>disruption.pods_interrupted</code></td><td>Batch pods that disappeared before finishing: preemptions and evictions</td></tr>
+<tr><td><code>by_class</code>, <code>by_team</code></td><td>Wait statistics and GPU-hours per workload class and per team</td></tr>
+<tr><td><code>share_delivered</code> against <code>share_weight</code></td><td>Each team's share of delivered GPU-hours beside its weight in the scenario</td></tr>
+</tbody></table></div>
+<p class="note">The fragmentation test ignores selectors and taints, so read it as an upper bound in fleets with isolated pools.</p>
+</section>
+
+<section id="scenarios">
+<h2>Scenario catalogue</h2>
+<p>Run S1 first and keep it as the reference. Each later scenario changes one thing.</p>
+<div class="scroll"><table>
+<thead><tr><th>ID</th><th>Scenario</th><th>Change from S1</th><th>Compare</th></tr></thead>
+<tbody>
+<tr><td>S1</td><td>Baseline</td><td>None</td><td>Reference scorecard</td></tr>
+<tr><td>S2</td><td>Bin-pack</td><td><code>scheduler: gpu-binpack</code></td><td>Fragmentation, wait for 8-GPU pods</td></tr>
+<tr><td>S3</td><td>Spread</td><td><code>scheduler: gpu-spread</code></td><td>Same, opposite direction</td></tr>
+<tr><td>S4</td><td>More capacity</td><td>Raise one pool's <code>count</code></td><td>Wait time per added node</td></tr>
+<tr><td>S5</td><td>Rack loss</td><td>NoExecute taint on one rack mid-run</td><td>Interrupted pods, recovery of wait times</td></tr>
+<tr><td>S6</td><td>Team quotas</td><td>Fill <code>quotas</code></td><td>Share delivered against weight</td></tr>
+<tr><td>S7</td><td>Shared second vendor pool</td><td>Remove the pool taint; point a class at <code>amd.com/gpu</code></td><td>Utilization of that pool</td></tr>
+<tr><td>S8</td><td>Burst pool</td><td>Set <code>burst</code> count above zero</td><td>Pending GPUs, wait at p95</td></tr>
+<tr><td>S9</td><td>Higher load</td><td>Multiply class rates by 1.5</td><td>Where waits start to climb</td></tr>
+<tr><td>S10</td><td>Production replay</td><td><code>--trace</code> from a recording</td><td>Simulator scorecard against the production recording's own scorecard</td></tr>
+<tr><td>S11</td><td>Version change</td><td>Next Kubernetes minor for artifacts 3 to 5</td><td>Any metric that moves</td></tr>
+<tr><td>S12</td><td>DRA</td><td><code>--dra</code> fleet and claim-based workloads</td><td>Placement against S1</td></tr>
+</tbody></table></div>
+<p>Store each scenario as its own JSON file. A result is the scenario file, the fleet spec, the plan hash, the artifact versions and the scorecard, kept together.</p>
+</section>
+
+<section id="faults">
+<h2>Fault injection</h2>
+<p>All faults are ordinary API calls. A NoExecute taint is the closest match to a node failure: the controller manager evicts the node's pods at once. During a scenario, <code>loadgen.py</code> resubmits the batch pods and Deployments replace their replicas.</p>
+<pre><button class="copy" type="button">Copy</button><code>N=h100-r01-n0001
+k taint node "$N" sim/fault=xid:NoExecute      # node fails now: its pods are evicted
+k taint node "$N" sim/fault-                   # node returns
+k cordon "$N"; k uncordon "$N"                 # maintenance window: running pods stay, no new pods
+k taint nodes -l sim/rack=h100-r03 sim/fault=power:NoExecute     # lose a whole rack
+k taint nodes -l sim/rack=h100-r03 sim/fault-
+k patch node "$N" --subresource=status --type=merge \
+  -p '{"status":{"allocatable":{"nvidia.com/gpu":"7"},"capacity":{"nvidia.com/gpu":"7"}}}'   # one GPU lost
+k delete node "$N"                             # node leaves the fleet
+python3 tools/fleetgen.py fleet/example-fleet.json --apply       # recreate any missing nodes</code></pre>
+<p class="note">A capacity patch stays until it is patched back; re-applying the fleet does not undo it. To script a fault during a scenario, sleep for the simulated offset divided by <code>speedup</code>, then run the command.</p>
+</section>
+
+<section id="tests">
+<h2>Acceptance tests</h2>
+<p>Run them in order on the example fleet. Delete test pods between tests with <code>k delete pods --all -n simtest</code>. Log every command and its output.</p>
+<div class="scroll"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Pass when</th></tr></thead>
+<tbody>
+<tr><td>AT-1</td><td>Preflight and intake</td><td>Preflight prints no STOP. <code>intake/sha256.txt</code> has seven hashes. Kubernetes hashes match the published <code>.sha256</code> files.</td></tr>
+<tr><td>AT-2</td><td>Control plane up, loopback only</td><td><code>k get --raw=/readyz</code> prints <code>ok</code>. Every simulator listener is on 127.0.0.1. <code>stat -c %a run/kubeconfig</code> prints <code>600</code>.</td></tr>
+<tr><td>AT-3</td><td>Fleet matches the spec</td><td>76 nodes, all Ready within 120 seconds. Allocatable totals are 512 <code>nvidia.com/gpu</code> and 64 <code>amd.com/gpu</code>.</td></tr>
+<tr><td>AT-4</td><td>Pod lifecycle</td><td><code>smoke-0</code> runs on a GPU node and reaches Succeeded 20 seconds after it starts, give or take 3.</td></tr>
+<tr><td>AT-5</td><td>Saturation</td><td>After <code>sim_job fill 8 64 600</code>, <code>sim_job extra 1 1 30</code> stays Pending with a FailedScheduling event that names insufficient <code>nvidia.com/gpu</code>. After <code>k delete pods -l sim/name=fill -n simtest</code>, <code>extra-0</code> completes.</td></tr>
+<tr><td>AT-6</td><td>Profiles differ</td><td><code>sim_job pack 1 16 600 gpu-binpack</code> then <code>sim_nodes_used pack</code> prints 3 or less. <code>sim_job spread 1 16 600 gpu-spread</code> then <code>sim_nodes_used spread</code> prints 12 or more.</td></tr>
+<tr><td>AT-7</td><td>Preemption</td><td>With the fleet full of low-priority pods, a high-priority pod runs within 30 seconds, one low-priority pod is gone, and a Preempted event exists. Commands below.</td></tr>
+<tr><td>AT-8</td><td>Node failure</td><td>Within 30 seconds of a NoExecute taint, no test pod remains on that node. Commands below.</td></tr>
+<tr><td>AT-9</td><td>Scenario pipeline with a fault</td><td>Two dry runs print the same <code>plan_sha256</code>. A live baseline run with one node failed for a minute ends with <code>requeued</code> above 0 and <code>unfinished</code> 0. <code>scorecard.json</code> shows <code>utilization</code> between 0.3 and 0.8, <code>never_scheduled</code> 0 and <code>pods_interrupted</code> above 0. Commands below.</td></tr>
+<tr><td>AT-10</td><td>Clean teardown</td><td>After <code>sim_down</code>, no simulator process remains and the six ports are free.</td></tr>
+<tr><td>AT-11</td><td>Scale, measured not judged</td><td>On a fresh cluster with one pool of 1,000 eight-GPU nodes, run <code>sim_job scale 1 8000 900</code>. Record the time until 8,000 pods run, and peak host CPU and memory.</td></tr>
+</tbody></table></div>
+<h3>AT-7 commands</h3>
+<pre><button class="copy" type="button">Copy</button><code>k apply -f - &lt;&lt;'JSON'
+{"apiVersion": "v1", "kind": "List", "items": [
+ {"apiVersion": "scheduling.k8s.io/v1", "kind": "PriorityClass", "metadata": {"name": "at-low"}, "value": 10},
+ {"apiVersion": "scheduling.k8s.io/v1", "kind": "PriorityClass", "metadata": {"name": "at-high"}, "value": 100000}]}
+JSON
+sim_job low 8 64 600 default-scheduler at-low      # fills every NVIDIA GPU in the example fleet
+sleep 20
+sim_job high 8 1 30 default-scheduler at-high
+sleep 30
+k get pod high-0 -n simtest                        # expect: Running or Completed
+k get pods -n simtest -l sim/name=low --no-headers | wc -l              # expect: 63, one was preempted
+k get events -n simtest --field-selector reason=Preempted | tail -3     # expect: at least one event</code></pre>
+<h3>AT-8 commands</h3>
+<pre><button class="copy" type="button">Copy</button><code>sim_job victim 1 8 600 gpu-binpack
+sleep 10
+N="$(k get pod victim-0 -n simtest -o jsonpath='{.spec.nodeName}')"
+k get pods -n simtest -l sim/name=victim --field-selector "spec.nodeName=$N" --no-headers | wc -l   # note the count
+k taint node "$N" sim/fault=xid:NoExecute
+sleep 30
+k get pods -n simtest -l sim/name=victim --field-selector "spec.nodeName=$N" --no-headers | wc -l   # expect: 0
+k taint node "$N" sim/fault-</code></pre>
+<h3>AT-9 commands</h3>
+<pre><button class="copy" type="button">Copy</button><code>RUN="run/at9-$(date +%Y%m%d-%H%M%S)"
+python3 tools/loadgen.py scenarios/baseline.json --out "$RUN" --dry-run     # run twice: same plan_sha256
+python3 tools/record.py --out "$RUN" --interval 5 &amp;
+REC=$!
+( sleep 180
+  N="$(k get pods -A -l sim/class=finetune --field-selector=status.phase=Running \
+        -o jsonpath='{.items[0].spec.nodeName}')"
+  k taint node "$N" sim/fault=xid:NoExecute; sleep 60; k taint node "$N" sim/fault- ) &amp;
+python3 tools/loadgen.py scenarios/baseline.json --out "$RUN"    # expect: "requeued" above 0, "unfinished": 0
+kill -TERM "$REC"; wait "$REC"
+python3 tools/scorecard.py "$RUN" --speedup 60 --scenario scenarios/baseline.json</code></pre>
+</section>
+
+<section id="pathb">
+<h2>The container path, when it is allowed</h2>
+<p>Use this path only where a container engine and an internal image registry are already approved. It buys queueing schedulers and other controllers, because kwokctl can run them as containers beside the control plane. It costs one image per component.</p>
+<div class="scroll"><table>
+<thead><tr><th>Item</th><th>Binary path</th><th>Container path</th></tr></thead>
+<tbody>
+<tr><td>Needs</td><td>Seven executables</td><td><code>kwokctl</code>, <code>kubectl</code>, a container engine, a registry mirror</td></tr>
+<tr><td>Runtime flag</td><td><code>binary</code></td><td><code>podman</code>, <code>docker</code> or <code>nerdctl</code></td></tr>
+<tr><td>Core images</td><td>None</td><td><code>kube-apiserver</code>, <code>kube-controller-manager</code>, <code>kube-scheduler</code>, <code>etcd</code>, <code>kwok</code></td></tr>
+<tr><td>Add-ons built into kwokctl v0.8.0</td><td>Prometheus only</td><td><code>--enable kueue</code> (Kueue v0.18.1), plus JobSet, LeaderWorkerSet, descheduler and scheduler-plugins</td></tr>
+<tr><td>Host</td><td>Linux</td><td>Linux or macOS</td></tr>
+</tbody></table></div>
+<pre><button class="copy" type="button">Copy</button><code>kwokctl get artifacts --runtime podman       # the exact image list to request from the registry team
+kwokctl create cluster --name gpusim --runtime podman --enable kueue \
+  --config config/kwok-containers.yaml --kubeconfig "$KUBECONFIG" \
+  --kube-scheduler-config config/scheduler.json --wait 180s</code></pre>
+<p>In <code>config/kwok-containers.yaml</code>, set <code>runtime</code> and point <code>kubeImagePrefix</code>, <code>etcdImagePrefix</code>, <code>kwokImagePrefix</code> and <code>kueueImagePrefix</code> at the mirror. The stages, scheduler profiles, fleet spec, tools and acceptance tests stay the same. Kueue's standard integration queues Jobs, so on this path <code>loadgen.py</code> should emit Jobs carrying the <code>kueue.x-k8s.io/queue-name</code> label in place of plain pods, and the queue objects must exist. Confirm flags with <code>kwokctl create cluster --help</code>; this path was read from the source, not exercised.</p>
+<p class="note">A third runtime, <code>kind</code>, gives the cluster one real node that can host any controller. It is the route to tier 2 and to software outside this guide, at the cost of each extra component's own intake.</p>
+</section>
+
+<section id="security">
+<h2>Notes for the control reviewer</h2>
+<div class="scroll"><table>
+<thead><tr><th>Topic</th><th>Fact</th></tr></thead>
+<tbody>
+<tr><td>Privileges</td><td>Five processes run as an ordinary user. No kernel modules, no containers, no cgroup or namespace changes.</td></tr>
+<tr><td>Listeners</td><td>Loopback only, because <code>config/kwok.yaml</code> sets <code>bindAddress: 127.0.0.1</code>. The kwokctl default is 0.0.0.0, and its etcd speaks plain HTTP without authentication, so this line is mandatory. AT-2 checks it.</td></tr>
+<tr><td>Network</td><td>No inbound or outbound traffic at run time when the binaries are staged locally.</td></tr>
+<tr><td>Code execution</td><td>No workload code ever runs. Pods are records in etcd; images are never pulled.</td></tr>
+<tr><td>Credentials</td><td>kwokctl generates a throwaway certificate authority and an admin certificate under <code>run/</code>. They grant full rights on the simulator and nothing else. The kubeconfig is mode 600 and separate from <code>~/.kube/config</code>.</td></tr>
+<tr><td>Data</td><td>Synthetic by default. A production recording is optional, read-only, and anonymized with a salted hash at capture.</td></tr>
+<tr><td>Guard rail</td><td>The <code>k</code> wrapper and <code>simlib.kubectl</code> refuse to run against any server but the simulator.</td></tr>
+<tr><td>Licences</td><td>Kubernetes, etcd and KWOK are Apache 2.0. The lifecycle stages in <code>config/kwok.yaml</code> are KWOK's defaults with one stage edited.</td></tr>
+<tr><td>Removal</td><td><code>sim_down</code>, then delete <code>run/</code> and <code>bin/</code>. Nothing is installed system-wide.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="trouble">
+<h2>Troubleshooting</h2>
+<div class="scroll"><table>
+<thead><tr><th>Symptom</th><th>Check and fix</th></tr></thead>
+<tbody>
+<tr><td>API server exits at start with an address error</td><td>The host may lack a default route. Add <code>--extra-args kube-apiserver=advertise-address=127.0.0.1</code> to <code>sim_up</code>.</td></tr>
+<tr><td>kwok-controller exits with "no stages found"</td><td><code>config/kwok.yaml</code> was not loaded or lost its Stage documents. Recreate the file and the cluster.</td></tr>
+<tr><td>Nodes never become Ready</td><td><code>kwokctl logs kwok-controller --name gpusim</code>. Look for a stage template error.</td></tr>
+<tr><td>Batch pods never finish</td><td>Confirm the pod carries the delay annotation, spelled exactly, and is Running. If the stage cannot be made to work, fall back: have <code>loadgen.py</code> delete each pod when its duration ends and count that as completion.</td></tr>
+<tr><td>Batch pods finish at once</td><td>The annotation value is not a duration such as <code>90s</code>.</td></tr>
+<tr><td>Pods rejected right after a namespace is created</td><td>The default ServiceAccount is not there yet. <code>loadgen.py</code> waits for it; test helpers may need a retry.</td></tr>
+<tr><td>Pods Pending with an untolerated taint</td><td>The class lacks a toleration for a pool taint in the fleet spec.</td></tr>
+<tr><td>GPU totals wrong after reloading the fleet</td><td>Node status is written only at creation. Delete the nodes, or patch status with <code>--subresource=status</code>.</td></tr>
+<tr><td>Port already in use</td><td>Change the port in <code>config/kwok.yaml</code>; keep <code>SIM_API_PORT</code> in step.</td></tr>
+<tr><td>Runs slow down over many scenarios</td><td>Finished pods pile up. Run <code>sim_reset</code> between scenarios, or recreate the cluster.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="provenance">
+<h2>Provenance and what to check first</h2>
+<p>This guide was assembled by reading the KWOK v0.8.0 source tree and documentation and the Kubernetes documentation. The flags, option names, default versions, download behaviour and stage semantics come from that reading. The Python tools were run offline against a stand-in that mimics kubectl and a first-fit scheduler: fleet generation, deterministic planning, recording, scoring and record-then-replay all worked there. No part was run against real Kubernetes binaries.</p>
+<p>Check these four points first, because each is a reading of the source that only a real run confirms:</p>
+<ol>
+<li><b>Loopback bind.</b> The control plane starts with <code>bindAddress: 127.0.0.1</code> (AT-2).</li>
+<li><b>Node status on create.</b> GPU counts in Node status survive <code>kubectl apply</code> and the node-initialize stage (AT-3).</li>
+<li><b>Annotation-driven completion.</b> The edited pod-complete stage selects pods by the delay annotation and honours the delay (AT-4).</li>
+<li><b>DRA without a driver.</b> Claims allocate from hand-written ResourceSlices on your Kubernetes version (the DRA snippet).</li>
+</ol>
+</section>
+
+<footer>
+<p><b>Sources</b>, read December 17, 2026:</p>
+<ul>
+<li><a href="https://github.com/kubernetes-sigs/kwok/tree/v0.8.0">KWOK v0.8.0 source</a>: kwokctl flags and options, default versions, stage definitions, download and bind-address handling</li>
+<li><a href="https://kwok.sigs.k8s.io/docs/user/stages-configuration/">KWOK stages</a>, <a href="https://kwok.sigs.k8s.io/docs/user/kwok-manage-nodes-and-pods/">nodes and pods</a>, <a href="https://kwok.sigs.k8s.io/docs/user/kwokctl-platform-specific-binaries/">platform binaries</a>, <a href="https://kwok.sigs.k8s.io/docs/examples/dra/">DRA example</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/configuration/resource-bin-packing">Kubernetes resource bin packing</a>: scheduler scoring strategies</li>
+<li><a href="https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/">Kubernetes DRA API objects</a> and <a href="https://kubernetes.io/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra">allocating devices with DRA</a></li>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/verify-signed-artifacts/">Verifying signed Kubernetes artifacts</a></li>
+</ul>
+<p>Versions move. Before a build, confirm the current KWOK release and the Kubernetes versions it lists as supported.</p>
+</footer>
+</main>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.copy'); if (!b) return;
+  var code = b.parentElement.querySelector('code'); if (!code) return;
+  navigator.clipboard.writeText(code.textContent).then(function () {
+    var old = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = old; }, 1200);
+  });
+});
+</script>
+</body>
+</html>

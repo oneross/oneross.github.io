@@ -29,8 +29,58 @@
 <main>
   <h1>Research</h1>
   <p class="intro">Research reports on AI platforms, agents, and infrastructure.  Most reports are password-protected.</p>
-  <p class="meta">31 reports.  Themes are listed by their most recent report, newest first within each theme, by the date each was written.  Latest: The Three Clocks of Infrastructure Engineering (written December 12, 2026).</p>
+  <p class="meta">32 reports.  Themes are listed by their most recent report, newest first within each theme, by the date each was written.  Latest: Building a Scheduling-Level GPU Fleet Simulator Under Install Controls (written December 17, 2026).</p>
 
+<section aria-labelledby="t-inference-and-gpu-infrastructure">
+  <h2 id="t-inference-and-gpu-infrastructure">Inference and GPU infrastructure</h2>
+  <ul class="reports">
+    <li>
+      <a href="2026-12-17-fleet-simulator-build/">Building a Scheduling-Level GPU Fleet Simulator Under Install Controls</a>
+      <p>A build guide written for a coding agent: a minimal bill of materials, configuration, tools, scenarios, and acceptance tests for simulating how an accelerator fleet schedules work, with no accelerators, containers, or elevated rights.</p>
+      <p class="dates"><span>Written December 17, 2026</span></p>
+    </li>
+    <li>
+      <a href="2026-11-16-cluster-manager-review/"><span class="lock" aria-hidden="true">&#128274;</span>Assessing an Open-Source Heterogeneous GPU Cluster Manager for Enterprise Inference</a>
+      <p>A technical and enterprise-readiness assessment of an open-source control plane for model serving and GPU provisioning: architecture, platform compatibility, security record, support model, and market alternatives.</p>
+      <p class="dates"><span>Written November 16, 2026</span></p>
+    </li>
+    <li>
+      <a href="2026-11-12-fleet-topology/"><span class="lock" aria-hidden="true">&#128274;</span>Designing GPU Fleet Topology and Scheduling Boundaries</a>
+      <p>How fleets, clusters, fabrics, and node pools shape scheduling boundaries.</p>
+      <p class="dates"><span>Written November 12, 2026</span></p>
+    </li>
+    <li>
+      <a href="2026-11-12-fleet-diagnosis/"><span class="lock" aria-hidden="true">&#128274;</span>Diagnosing GPU Fleet Problems Across the Stack</a>
+      <p>How to distinguish telemetry from diagnosis and test whether tools explain workload slowdowns.</p>
+      <p class="dates"><span>Written November 12, 2026</span></p>
+    </li>
+    <li>
+      <a href="2026-11-12-environment-management/"><span class="lock" aria-hidden="true">&#128274;</span>Separating Infrastructure Qualification from Workload Testing</a>
+      <p>How to share production-grade accelerator capacity for workload testing while qualifying infrastructure changes separately.</p>
+      <p class="dates"><span>Written November 12, 2026</span></p>
+    </li>
+    <li>
+      <a href="2026-11-09-gpu/"><span class="lock" aria-hidden="true">&#128274;</span>Sizing GPU Capacity for Long-Context Agentic Inference</a>
+      <p>How serving layout, numeric precision, and GPU generation trade total throughput against per-agent speed, with a planning model and a validation plan.</p>
+      <p class="dates"><span>Written November 9, 2026</span></p>
+    </li>
+    <li>
+      <a href="2026-11-08-mixed-fleet/"><span class="lock" aria-hidden="true">&#128274;</span>Continuously Tuned Inference for an Owned, Mixed GPU Fleet</a>
+      <p>How a control loop that keeps re-tuning serving configuration as models, traffic, and hardware change could raise the yield of an owned, multi-generation fleet, with a bounded experiment program.</p>
+      <p class="dates"><span>Written November 8, 2026</span></p>
+    </li>
+    <li>
+      <a href="2026-10-23-inference-acceleration/"><span class="lock" aria-hidden="true">&#128274;</span>Inference Acceleration Options for an Owned GPU Cluster</a>
+      <p>How to compare serving engines, orchestration layers, and commercial accelerators against an open baseline on owned hardware, and what evidence to require.</p>
+      <p class="dates"><span>Written October 23, 2026</span></p>
+    </li>
+    <li>
+      <a href="2026-10-22-serving-playbook/"><span class="lock" aria-hidden="true">&#128274;</span>Serving a Two-Model Agentic Coding Platform on an Owned GPU Pod</a>
+      <p>A runnable design, validation, and operations playbook for routing and serving two models behind one endpoint, with a pilot-scale supplement.</p>
+      <p class="dates"><span>Written October 22, 2026</span></p>
+    </li>
+  </ul>
+</section>
 <section aria-labelledby="t-ai-platform-strategy-and-operations">
   <h2 id="t-ai-platform-strategy-and-operations">AI platform strategy and operations</h2>
   <ul class="reports">
@@ -93,51 +143,6 @@
       <a href="2026-01-23-fast-and-slow/"><span class="lock" aria-hidden="true">&#128274;</span>Fast and Slow: A Dual-Process Architecture for Conversational Voice Agents</a>
       <p>A fast responder that answers within conversational latency while a slower reasoning model works, with routing rules, interruption handling, and a hand-off between the two.</p>
       <p class="dates"><span>Written January 23, 2026</span></p>
-    </li>
-  </ul>
-</section>
-<section aria-labelledby="t-inference-and-gpu-infrastructure">
-  <h2 id="t-inference-and-gpu-infrastructure">Inference and GPU infrastructure</h2>
-  <ul class="reports">
-    <li>
-      <a href="2026-11-16-cluster-manager-review/"><span class="lock" aria-hidden="true">&#128274;</span>Assessing an Open-Source Heterogeneous GPU Cluster Manager for Enterprise Inference</a>
-      <p>A technical and enterprise-readiness assessment of an open-source control plane for model serving and GPU provisioning: architecture, platform compatibility, security record, support model, and market alternatives.</p>
-      <p class="dates"><span>Written November 16, 2026</span></p>
-    </li>
-    <li>
-      <a href="2026-11-12-fleet-topology/"><span class="lock" aria-hidden="true">&#128274;</span>Designing GPU Fleet Topology and Scheduling Boundaries</a>
-      <p>How fleets, clusters, fabrics, and node pools shape scheduling boundaries.</p>
-      <p class="dates"><span>Written November 12, 2026</span></p>
-    </li>
-    <li>
-      <a href="2026-11-12-fleet-diagnosis/"><span class="lock" aria-hidden="true">&#128274;</span>Diagnosing GPU Fleet Problems Across the Stack</a>
-      <p>How to distinguish telemetry from diagnosis and test whether tools explain workload slowdowns.</p>
-      <p class="dates"><span>Written November 12, 2026</span></p>
-    </li>
-    <li>
-      <a href="2026-11-12-environment-management/"><span class="lock" aria-hidden="true">&#128274;</span>Separating Infrastructure Qualification from Workload Testing</a>
-      <p>How to share production-grade accelerator capacity for workload testing while qualifying infrastructure changes separately.</p>
-      <p class="dates"><span>Written November 12, 2026</span></p>
-    </li>
-    <li>
-      <a href="2026-11-09-gpu/"><span class="lock" aria-hidden="true">&#128274;</span>Sizing GPU Capacity for Long-Context Agentic Inference</a>
-      <p>How serving layout, numeric precision, and GPU generation trade total throughput against per-agent speed, with a planning model and a validation plan.</p>
-      <p class="dates"><span>Written November 9, 2026</span></p>
-    </li>
-    <li>
-      <a href="2026-11-08-mixed-fleet/"><span class="lock" aria-hidden="true">&#128274;</span>Continuously Tuned Inference for an Owned, Mixed GPU Fleet</a>
-      <p>How a control loop that keeps re-tuning serving configuration as models, traffic, and hardware change could raise the yield of an owned, multi-generation fleet, with a bounded experiment program.</p>
-      <p class="dates"><span>Written November 8, 2026</span></p>
-    </li>
-    <li>
-      <a href="2026-10-23-inference-acceleration/"><span class="lock" aria-hidden="true">&#128274;</span>Inference Acceleration Options for an Owned GPU Cluster</a>
-      <p>How to compare serving engines, orchestration layers, and commercial accelerators against an open baseline on owned hardware, and what evidence to require.</p>
-      <p class="dates"><span>Written October 23, 2026</span></p>
-    </li>
-    <li>
-      <a href="2026-10-22-serving-playbook/"><span class="lock" aria-hidden="true">&#128274;</span>Serving a Two-Model Agentic Coding Platform on an Owned GPU Pod</a>
-      <p>A runnable design, validation, and operations playbook for routing and serving two models behind one endpoint, with a pilot-scale supplement.</p>
-      <p class="dates"><span>Written October 22, 2026</span></p>
     </li>
   </ul>
 </section>

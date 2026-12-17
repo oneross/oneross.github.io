@@ -251,6 +251,15 @@
       "summary": "A model for how infrastructure teams handle demand, planned change, and disruptions, with a guide for studying the work and choosing where to improve it.",
       "generated": "2026-12-12",
       "published": "2026-12-12"
+    },
+    {
+      "slug": "2026-12-17-fleet-simulator-build",
+      "title": "Building a Scheduling-Level GPU Fleet Simulator Under Install Controls",
+      "theme": "Inference and GPU infrastructure",
+      "summary": "A build guide written for a coding agent: a minimal bill of materials, configuration, tools, scenarios, and acceptance tests for simulating how an accelerator fleet schedules work, with no accelerators, containers, or elevated rights.",
+      "generated": "2026-12-17",
+      "published": "2026-12-17",
+      "open": true
     }
   ]
 }
