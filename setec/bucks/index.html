@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Obscura Bucks</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#123524;color:#f3ecd2;font:17px/1.45 Georgia,serif;padding:18px;text-align:center}
+main{width:100%;max-width:400px;background:#f3ecd2;color:#17402b;border:3px double #17402b;outline:6px solid #f3ecd2;border-radius:6px;padding:24px 18px}h1{font-size:25px;line-height:1.15;margin:0 0 4px;letter-spacing:1px}.t{font-style:italic;margin:0 0 18px;font-size:15px}
+.l{font:bold 12px/1 "Courier New",monospace;letter-spacing:2px;margin:0 0 8px}#a{font:bold clamp(28px,10vw,42px)/1.1 "Courier New",monospace;border:2px solid #17402b;border-radius:6px;padding:16px 4px;margin:0 0 14px;background:#fffbe9;font-variant-numeric:tabular-nums;white-space:nowrap}#a.w{animation:g .5s 4}@keyframes g{50%{background:#ffe27a}}
+#m{min-height:76px;margin:0 0 12px}button{font:bold 19px Georgia,serif;background:#17402b;color:#f3ecd2;border:0;border-radius:8px;padding:15px 30px;width:100%}button[hidden]{display:none}.f{font-size:12.5px;margin:18px 0 0;opacity:.85}</style></head><body><main>
+<h1>FIRST NATIONAL BANK OF OBSCURA</h1><p class="t">Your money is safe with us.  We cannot find it either.</p><p class="l">CARD VALUE, IN OBSCURA BUCKS</p><p id="a">CLASSIFIED</p><p id="m" role="status">In 1987 the Navy denied Dr. Obscura's expense report.  So he founded this bank, printed his own money, and approved himself.</p><button id="b">Redeem</button>
+<p class="f">One Obscura Buck equals one dollar, at Table 42 and nowhere else.  Not valid for mustaches.  Not again.</p></main><script>
+/* Small offline cipher.  The right answer is the key, so reading this source will not help you.  Nice try, though. */
+const te=new TextEncoder(),td=new TextDecoder();
+function sha256(m){const K=[],H=[];let n=2,c=0;const f=x=>((x-Math.floor(x))*4294967296)|0;
+ while(c<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(c<8)H[c]=f(Math.sqrt(n));K[c]=f(Math.cbrt(n));c++}n++}
+ const l=m.length,b=new Uint8Array(((l+8>>6)+1)*64);b.set(m);b[l]=128;const d=new DataView(b.buffer);d.setUint32(b.length-4,l*8);
+ const r=(x,k)=>x>>>k|x<<32-k,w=new Int32Array(64);
+ for(let o=0;o<b.length;o+=64){for(let i=0;i<16;i++)w[i]=d.getInt32(o+i*4);
+  for(let i=16;i<64;i++){const a=w[i-15],e=w[i-2];w[i]=w[i-16]+(r(a,7)^r(a,18)^a>>>3)+w[i-7]+(r(e,17)^r(e,19)^e>>>10)|0}
+  let[a,B,C,D,e,F,G,h]=H;for(let i=0;i<64;i++){const t=h+(r(e,6)^r(e,11)^r(e,25))+(e&F^~e&G)+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&B^a&C^B&C)|0;h=G;G=F;F=e;e=D+t|0;D=C;C=B;B=a;a=t+u|0}
+  [a,B,C,D,e,F,G,h].forEach((v,i)=>H[i]=H[i]+v|0)}
+ const out=new Uint8Array(32),v=new DataView(out.buffer);H.forEach((x,i)=>v.setInt32(i*4,x));return out}
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+function keyOf(ans){let k=te.encode('NOPE|'+ans);for(let i=0;i<3000;i++)k=sha256(k);return k}
+function open_(ans,b64){const raw=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),k=keyOf(ans),tag=raw.slice(0,8),ct=raw.slice(8),pt=new Uint8Array(ct.length);
+ for(let i=0;i<ct.length;i+=32){const s=sha256(cat(k,te.encode(':'+i/32)));for(let j=0;j<32&&i+j<ct.length;j++)pt[i+j]=ct[i+j]^s[j]}
+ const m=sha256(cat(k,te.encode('mac'),pt));for(let i=0;i<8;i++)if(m[i]!==tag[i])return null;return td.decode(pt)}
+let ac;function tone(f,d,t='square',v=.12,w=0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+w;o.start(s);g.gain.setTargetAtTime(0,s+d*.8,.03);o.stop(s+d)}catch{}}
+const buzz=()=>{tone(110,.6);tone(116,.6,'sawtooth',.07)},chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.14,i*.12));
+/* Forgiving answers: typos, articles, extra words, dollar signs. */
+const nrm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,''),bare=s=>nrm(s.toUpperCase().trim().replace(/^(IT'?S|IT IS|THAT'?S|WITH|BY|UM+|UH+)\b\s*/,'').replace(/^(AN?|THE)\s+/,''));
+function dist(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+function near(raw,x){const v=nrm(raw),b=bare(raw),m=raw.replace(/[^\d.]/g,'').replace(/\.$/,'');if(x.nums&&m)return x.nums.includes(+m);
+ return x.a.some(t=>v===t||b===t||/[A-Z]{4}/.test(t)&&(t.length>=5&&v.includes(t)||dist(b,t)<=(t.length>=7?2:1)))}
+function miss_(raw,x){const v=nrm(raw),k=Object.keys(x.w||{}).find(k=>v===k||bare(raw)===k||k.length>5&&v.includes(k));return k&&x.w[k]}
+
+const V=10000,$=x=>document.getElementById(x),nap=t=>new Promise(r=>setTimeout(r,t)),f=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+$('b').onclick=async()=>{$('b').hidden=true;tone(660,.08);let on=true;(async()=>{while(on){$('a').textContent=f(Math.floor(Math.random()*9999999)/100);tone(300+Math.random()*500,.03,'square',.02);await nap(70)}})();
+ for(const m of ['Calling the vault...','The vault is at lunch.','Asking Dr. Obscura if Dr. Obscura is good for it...']){$('m').textContent=m;await nap(1700)}
+ on=false;await nap(90);$('a').textContent=f(V);$('a').className='w';chime();[1568,2093].forEach((x,i)=>tone(x,.3,'triangle',.12,.5+i*.12));
+ $('m').innerHTML='<b>APPROVED.</b><br>It is the only loan we have ever made.  He has not paid it back.'};
+</script></body></html>
